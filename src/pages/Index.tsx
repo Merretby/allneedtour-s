@@ -441,7 +441,7 @@ const Index = () => {
                         </div>
                         
                         {/* Comment */}
-                        <p className="text-foreground text-base md:text-xl mb-6 text-center leading-relaxed max-w-2xl">
+                        <p className="text-foreground text-base md:text-xl mb-6 text-center leading-relaxed md:leading-relaxed max-w-2xl">
                           "{testimonial.comment}"
                         </p>
                         

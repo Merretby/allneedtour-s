@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, User, Heart, ShoppingCart, Tag, Package, MessageSquare, MapPin, Gift, CreditCard, Store, Clock, Shield, LogOut, LayoutDashboard } from "lucide-react";
+import MobileMenu from "@/components/MobileMenu";
 import NotificationToggle from "@/components/NotificationToggle";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -52,6 +53,8 @@ const Header = () => {
     <header className="site-header bg-card border-b border-border shadow-sm">
       <div className="site-header__inner flex w-full flex-col gap-2 px-4 py-2 md:h-full md:flex-row md:items-center md:gap-0 md:py-0">
         <div className="flex w-full items-center gap-3 md:gap-6">
+          <MobileMenu />
+
           {/* Logo */}
           <a href="/" className="site-header__logo flex-shrink-0">
             <img

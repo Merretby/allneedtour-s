@@ -523,7 +523,7 @@ const Admin = () => {
                         </TableCell>
                         <TableCell>{formatDate(order.created_at)}</TableCell>
                         <TableCell>{formatPrice(order.total)}</TableCell>
-                        <TableCell>
+                        <TableCell className="max-md:whitespace-nowrap">
                           <Badge className={statusClasses[order.status] ?? ""}>
                             {orderStatusLabel(order.status)}
                           </Badge>
