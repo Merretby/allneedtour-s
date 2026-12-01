@@ -120,13 +120,13 @@ const Favorites = () => {
                           </div>
                         )}
                       </div>
-                      <div className="p-4">
+                      <div className="p-3 md:p-4">
                         <p className="text-xs text-muted-foreground mb-1">{product.category}</p>
                         <h3 className="font-medium text-sm text-foreground line-clamp-2 mb-2">
                           {product.name}
                         </h3>
-                        <div className="flex items-center gap-2 mb-3">
-                          <p className="font-bold text-primary">{formatPrice(price)}</p>
+                        <div className="flex flex-wrap items-center gap-x-2 mb-3">
+                          <p className="font-bold text-primary max-md:text-foreground">{formatPrice(price)}</p>
                           {compareAt > price && (
                             <p className="text-sm text-muted-foreground line-through">
                               {formatPrice(compareAt)}
@@ -139,7 +139,7 @@ const Favorites = () => {
                           onClick={() => handleAddToCart(product.id, product.name)}
                         >
                           <ShoppingCart className="h-4 w-4 mr-2" />
-                          Ajouter au panier
+                          Ajouter<span className="max-md:sr-only">&nbsp;au panier</span>
                         </Button>
                       </div>
                     </div>

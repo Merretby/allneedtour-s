@@ -19,7 +19,7 @@ const PriceFilter = ({ min, max, value, onChange }: PriceFilterProps) => {
   const isDefault = draftRange[0] === min && draftRange[1] === max;
 
   return (
-    <section className="mb-8 max-w-sm rounded-lg bg-card px-1 py-2">
+    <section className="mb-8 max-w-sm rounded-lg bg-card px-4 py-3 md:px-1 md:py-2">
       <p className="mb-3 text-sm font-semibold">Filtrer par prix :</p>
       <Slider
         min={min}
@@ -50,7 +50,7 @@ const PriceFilter = ({ min, max, value, onChange }: PriceFilterProps) => {
             onChange([min, max]);
           }}
           disabled={isDefault}
-          className="rounded-md bg-secondary px-2 py-1 text-muted-foreground transition-colors hover:bg-secondary/80 disabled:cursor-default disabled:opacity-60"
+          className="rounded-md bg-secondary px-3 py-2 md:px-2 md:py-1 text-muted-foreground transition-colors hover:bg-secondary/80 disabled:cursor-default disabled:opacity-60"
         >
           Reset
         </button>

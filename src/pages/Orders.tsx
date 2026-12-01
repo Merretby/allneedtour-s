@@ -135,7 +135,7 @@ const Orders = () => {
           {selectedOrder && (
             <div className="lg:col-span-2">
               <div className="bg-card rounded-xl p-6 md:p-8 border border-border shadow-sm">
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                   <div>
                     <h2 className="text-xl font-bold">
                       Commande #{selectedOrder.id.slice(0, 8)}
@@ -181,7 +181,7 @@ const Orders = () => {
 
                 <div className="border-t border-border mt-6 pt-4 flex justify-between text-xl font-bold">
                   <span>Total</span>
-                  <span className="text-primary">{formatPrice(selectedOrder.total)}</span>
+                  <span className="text-primary max-md:text-foreground">{formatPrice(selectedOrder.total)}</span>
                 </div>
               </div>
             </div>

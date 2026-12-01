@@ -111,7 +111,7 @@ const Index = () => {
                 Une sélection à prix réduit, pendant la campagne uniquement
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
               {blackFriday.products.slice(0, 4).map((product) => (
                 <ProductCard
                   key={product.id}
@@ -133,7 +133,7 @@ const Index = () => {
       )}
 
       {/* Recommendations Section */}
-      <section className="container mx-auto px-4 py-16">
+      <section className="container mx-auto px-4 py-10 md:py-16">
         <div className="mb-8 text-center">
           <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-2">
             Nos recommandations beauté
@@ -152,7 +152,7 @@ const Index = () => {
       <section className="bg-secondary relative">
         <div className="container mx-auto px-4">
           <div 
-            className="flex flex-col items-center justify-center transition-all duration-500 ease-out"
+            className="flex flex-col items-center justify-center transition-all duration-500 ease-out max-md:!min-h-0 max-md:!max-h-none max-md:!py-10"
             style={{
               minHeight: '300px',
               maxHeight: showProducts ? '2000px' : '300px',
@@ -162,7 +162,7 @@ const Index = () => {
           >
             {/* Tabs Container */}
             <div 
-              className="flex gap-24 transition-all duration-500 ease-out"
+              className="flex gap-24 transition-all duration-500 ease-out max-md:!mb-6 max-md:!mt-0 max-md:w-full max-md:gap-4"
               style={{
                 marginTop: showProducts ? '0' : '80px',
                 marginBottom: showProducts ? '32px' : '16px',
@@ -172,7 +172,7 @@ const Index = () => {
                 onClick={() => setActiveTab("bestsellers")}
                 onMouseEnter={() => setShowProducts(true)}
                 onMouseLeave={() => setShowProducts(false)}
-                className={`px-10 py-4 text-xl font-semibold rounded-xl transition-all duration-300 shadow-md ${
+                className={`px-3 py-3 text-base max-md:flex-1 md:px-10 md:py-4 md:text-xl font-semibold rounded-xl transition-all duration-300 shadow-md ${
                   activeTab === "bestsellers" 
                     ? "bg-primary text-primary-foreground scale-105" 
                     : "bg-card text-foreground hover:shadow-lg"
@@ -185,7 +185,7 @@ const Index = () => {
                 onClick={() => setActiveTab("deals")}
                 onMouseEnter={() => setShowProducts(true)}
                 onMouseLeave={() => setShowProducts(false)}
-                className={`px-10 py-4 text-xl font-semibold rounded-xl transition-all duration-300 shadow-md ${
+                className={`px-3 py-3 text-base max-md:flex-1 md:px-10 md:py-4 md:text-xl font-semibold rounded-xl transition-all duration-300 shadow-md ${
                   activeTab === "deals" 
                     ? "bg-primary text-primary-foreground scale-105" 
                     : "bg-card text-foreground hover:shadow-lg"
@@ -197,7 +197,7 @@ const Index = () => {
             
             {/* Voir plus button when not hovering */}
             <div 
-              className="transition-opacity duration-300"
+              className="transition-opacity duration-300 max-md:hidden"
               style={{
                 opacity: showProducts ? 0 : 1,
                 height: showProducts ? 0 : 'auto',
@@ -211,7 +211,7 @@ const Index = () => {
 
             {/* Products Container */}
             <div 
-              className="w-full transition-all duration-500 ease-out"
+              className="w-full transition-all duration-500 ease-out max-md:!max-h-none max-md:!overflow-visible max-md:!opacity-100"
               onMouseEnter={() => setShowProducts(true)}
               onMouseLeave={() => setShowProducts(false)}
               style={{
@@ -220,7 +220,7 @@ const Index = () => {
                 overflow: showProducts ? 'visible' : 'hidden',
               }}
             >
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6 px-4">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6 md:px-4">
                 {/* Show 3 products */}
                 {activeProducts.slice(0, 3).map((product) => (
                   <a key={product.id} href={`/product/${product.id}`} className="hover-lift">
@@ -235,7 +235,7 @@ const Index = () => {
                     <h3 className="font-medium text-sm text-foreground line-clamp-2 mb-1">
                       {product.name}
                     </h3>
-                    <p className="font-semibold text-primary">{formatPrice(product.price)}</p>
+                    <p className="font-semibold text-primary max-md:text-foreground">{formatPrice(product.price)}</p>
                     {toNumber(product.compare_at_price) > toNumber(product.price) && (
                       <p className="text-sm text-muted-foreground line-through">
                         {formatPrice(product.compare_at_price)}
@@ -257,13 +257,13 @@ const Index = () => {
                     />
                     <div className="absolute inset-0 bg-black/60 group-hover:bg-black/70 transition-all duration-300"></div>
                   </div>
-                  <div className="relative h-full flex flex-col items-center justify-center text-white p-6">
-                    <h3 className="text-2xl font-bold mb-4 text-center">
+                  <div className="relative h-full flex flex-col items-center justify-center text-white p-3 md:p-6">
+                    <h3 className="text-base md:text-2xl font-bold mb-3 md:mb-4 text-center">
                       {activeTab === "bestsellers" ? "Découvrir tous nos Best-sellers" : "Voir toutes nos Bonnes affaires"}
                     </h3>
                     <Button 
                       size="lg"
-                      className="bg-white text-foreground hover:bg-white/90 rounded-full font-semibold"
+                      className="bg-white text-foreground hover:bg-white/90 rounded-full font-semibold max-md:h-9 max-md:px-4"
                     >
                       Savoir plus →
                     </Button>
@@ -272,7 +272,7 @@ const Index = () => {
               </div>
               
               {showProducts && (
-                <div className="flex justify-center mt-8">
+                <div className="flex justify-center mt-8 max-md:hidden">
                   <Button variant="link" className="text-primary text-lg">
                     Voir plus →
                   </Button>
@@ -284,7 +284,7 @@ const Index = () => {
       </section>
 
       {/* Seasonal Essentials */}
-      <section className="container mx-auto px-4 py-16">
+      <section className="container mx-auto px-4 py-10 md:py-16">
         <div className="mb-8 text-center">
           <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-2">
             Indispensables de la saison
@@ -293,7 +293,7 @@ const Index = () => {
             Les must-have pour votre routine beauté
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
           <SeasonalBanner title="Collection Été" bgColor="bg-wellness" />
           <SeasonalBanner title="Hydratation Intense" bgColor="bg-primary" />
           <SeasonalBanner title="Hiver Cocooning" bgColor="bg-accent" />
@@ -302,7 +302,7 @@ const Index = () => {
       </section>
 
       {/* Brands Section */}
-      <section className="bg-secondary py-16 overflow-hidden">
+      <section className="bg-secondary py-10 md:py-16 overflow-hidden">
         <div className="container mx-auto px-4">
           <div className="flex justify-center items-center mb-8">
             <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-center">
@@ -358,11 +358,11 @@ const Index = () => {
       </section>
 
       {/* Loyalty Program */}
-      <section className="container mx-auto px-4 py-16">
+      <section className="container mx-auto px-4 py-10 md:py-16">
         <div className="relative bg-primary rounded-3xl overflow-hidden shadow-2xl">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/90 to-accent/90"></div>
           <div className="grid md:grid-cols-2 gap-8 items-center relative z-10">
-            <div className="h-full min-h-[400px] flex items-center justify-center p-12">
+            <div className="h-full flex items-center justify-center p-6 pb-0 md:min-h-[400px] md:p-12">
               <div className="relative">
                 <div className="absolute inset-0 bg-primary-foreground/10 rounded-full blur-3xl"></div>
                 <img 
@@ -372,11 +372,11 @@ const Index = () => {
                 />
               </div>
             </div>
-            <div className="p-8 md:p-12">
+            <div className="p-6 pt-0 md:p-12">
               <div className="inline-block bg-primary-foreground/20 backdrop-blur-sm px-4 py-2 rounded-full mb-6">
                 <span className="text-primary-foreground text-sm font-semibold">✨ Exclusif</span>
               </div>
-              <h2 className="text-4xl md:text-5xl font-heading font-bold text-primary-foreground mb-6 leading-tight">
+              <h2 className="text-3xl md:text-5xl font-heading font-bold text-primary-foreground mb-6 leading-tight">
                 Programme de fidélité Para La Grand
               </h2>
               <p className="text-primary-foreground/90 text-lg mb-8 leading-relaxed">
@@ -396,7 +396,7 @@ const Index = () => {
       </section>
 
       {/* Testimonials */}
-      <section className="bg-secondary py-16">
+      <section className="bg-secondary py-10 md:py-16">
         <div className="container mx-auto px-4">
           <div className="flex justify-center items-center mb-8">
             <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-center">
@@ -418,7 +418,7 @@ const Index = () => {
                     key={testimonial.id}
                     className="w-full flex-shrink-0"
                   >
-                    <div className="bg-gradient-to-br from-card to-card/50 rounded-3xl p-12 mx-4 shadow-2xl backdrop-blur-sm border border-border/50">
+                    <div className="bg-gradient-to-br from-card to-card/50 rounded-3xl p-6 md:p-12 md:mx-4 max-md:shadow-none md:shadow-2xl backdrop-blur-sm border border-border/50">
                       <div className="flex flex-col items-center">
                         {/* Photo */}
                         <div className="relative mb-6">
@@ -441,7 +441,7 @@ const Index = () => {
                         </div>
                         
                         {/* Comment */}
-                        <p className="text-foreground text-xl mb-6 text-center leading-relaxed max-w-2xl">
+                        <p className="text-foreground text-base md:text-xl mb-6 text-center leading-relaxed max-w-2xl">
                           "{testimonial.comment}"
                         </p>
                         
@@ -493,13 +493,13 @@ const Index = () => {
       </section>
 
       {/* See Also */}
-      <section className="container mx-auto px-4 py-16">
-        <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-12 text-center">
+      <section className="container mx-auto px-4 py-10 md:py-16">
+        <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-6 md:mb-12 text-center">
           Voir aussi
         </h2>
         
-        <div className="bg-card rounded-3xl p-8 md:p-12 shadow-lg">
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8">
+        <div className="bg-card rounded-3xl p-5 md:p-12 shadow-lg">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-8 lg:grid-cols-5">
             {/* K-beauty Column */}
             <div>
               <h3 className="font-bold text-foreground text-lg mb-4">K-beauty</h3>

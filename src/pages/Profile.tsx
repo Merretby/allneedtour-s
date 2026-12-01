@@ -53,7 +53,7 @@ const Profile = () => {
       <main className="container mx-auto min-w-0 px-4 py-8 md:ml-64 md:w-[calc(100%-16rem)]">
         <h1 className="text-3xl font-heading font-bold mb-8">Mon Profil</h1>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Sidebar */}
           <div className="lg:col-span-1">
             <div className="bg-card rounded-xl p-6 border border-border shadow-sm">
@@ -89,7 +89,7 @@ const Profile = () => {
           {/* Main Content */}
           <div className="lg:col-span-2">
             <div className="bg-card rounded-xl p-6 md:p-8 border border-border shadow-sm">
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                 <h2 className="text-2xl font-bold">Informations personnelles</h2>
                 {!editing && (
                   <Button variant="outline" onClick={() => setEditing(true)}>

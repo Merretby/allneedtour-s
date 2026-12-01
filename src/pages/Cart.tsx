@@ -79,7 +79,7 @@ const Cart = () => {
       <Navigation />
 
       <main className="container mx-auto min-w-0 px-4 py-8 md:ml-64 md:w-[calc(100%-16rem)]">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
           <h1 className="text-3xl font-heading font-bold">Mon Panier</h1>
           <Button
             variant="outline"
@@ -105,7 +105,7 @@ const Cart = () => {
           </div>
         ) : (
           !isError && (
-            <div className="grid lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2 space-y-4">
                 {cartItems.map((item) => {
                   const unitPrice = toNumber(item.product.price);
@@ -117,16 +117,16 @@ const Cart = () => {
                       <img
                         src={resolveImageUrl(item.product.image_url)}
                         alt={item.product.name}
-                        className="w-full md:w-32 h-32 object-cover rounded-lg"
+                        className="w-full md:w-32 h-32 object-contain md:object-cover rounded-lg"
                       />
                       <div className="flex-1">
                         <h3 className="font-semibold text-foreground mb-2">
                           {item.product.name}
                         </h3>
-                        <p className="text-xl font-bold text-primary mb-4">
+                        <p className="text-xl font-bold text-primary max-md:text-foreground mb-4">
                           {formatPrice(unitPrice)}
                         </p>
-                        <div className="flex items-center gap-4">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-3 md:gap-4">
                           <div className="flex items-center border-2 border-border rounded-lg overflow-hidden">
                             <button
                               onClick={() => updateQuantity(item.id, item.quantity - 1)}
@@ -190,7 +190,7 @@ const Cart = () => {
                 <div className="border-t border-border pt-4 mb-6">
                   <div className="flex justify-between text-2xl font-bold">
                     <span>Total</span>
-                    <span className="text-primary">{formatPrice(total)}</span>
+                    <span className="text-primary max-md:text-foreground">{formatPrice(total)}</span>
                   </div>
                 </div>
                 <Button

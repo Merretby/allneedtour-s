@@ -443,7 +443,7 @@ const Admin = () => {
         </div>
 
         <Tabs value={tab} onValueChange={setTab} className="space-y-6">
-          <TabsList>
+          <TabsList className="max-md:flex max-md:w-full max-md:justify-start max-md:overflow-x-auto">
             <TabsTrigger value="orders">Commandes</TabsTrigger>
             <TabsTrigger value="products">Produits</TabsTrigger>
             <TabsTrigger value="black-friday">Black Friday</TabsTrigger>

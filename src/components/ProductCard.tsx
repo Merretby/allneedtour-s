@@ -63,7 +63,7 @@ const ProductCard = ({ product, promoLabel = "Promo" }: ProductCardProps) => {
   return (
     <div
       onClick={() => navigate(`/product/${product.id}`)}
-      className="group bg-card rounded-xl overflow-hidden shadow-sm hover-lift border border-border cursor-pointer"
+      className="group bg-card rounded-xl overflow-hidden shadow-sm hover-lift border border-border cursor-pointer max-md:flex max-md:h-full max-md:flex-col"
     >
       <div className="relative aspect-square overflow-hidden bg-secondary">
         <img
@@ -79,26 +79,26 @@ const ProductCard = ({ product, promoLabel = "Promo" }: ProductCardProps) => {
         <button
           onClick={handleToggleFavorite}
           aria-label="Ajouter aux favoris"
-          className="absolute top-3 right-3 p-2 bg-card/80 backdrop-blur-sm rounded-full hover:bg-card smooth-transition"
+          className="absolute top-2 right-2 p-2.5 md:top-3 md:right-3 md:p-2 bg-card/80 backdrop-blur-sm rounded-full hover:bg-card smooth-transition"
         >
           <Heart
             className={`h-4 w-4 ${isFavorite ? "fill-red-500 text-red-500" : "text-foreground"}`}
           />
         </button>
         {compareAt > price && (
-          <span className="absolute top-3 left-3 bg-destructive text-destructive-foreground px-2 py-1 rounded-full text-xs font-semibold">
+          <span className="absolute top-2 left-2 md:top-3 md:left-3 bg-destructive text-destructive-foreground px-2 py-1 rounded-full text-xs font-semibold">
             {promoLabel}
           </span>
         )}
       </div>
-      <div className="p-4 space-y-3">
+      <div className="p-3 space-y-2 max-md:flex max-md:flex-1 max-md:flex-col md:p-4 md:space-y-3">
         <h3 className="font-medium text-sm text-foreground line-clamp-2 min-h-[2.5rem]">
           {product.name}
         </h3>
-        <div className="flex items-center gap-2">
-          <span className="text-lg font-semibold text-foreground">{formatPrice(price)}</span>
+        <div className="flex items-center gap-2 max-md:flex-1 max-md:flex-wrap max-md:content-start max-md:gap-x-2 max-md:gap-y-0">
+          <span className="text-base md:text-lg font-semibold text-foreground">{formatPrice(price)}</span>
           {compareAt > price && (
-            <span className="text-sm text-muted-foreground line-through">
+            <span className="text-xs md:text-sm text-muted-foreground line-through">
               {formatPrice(compareAt)}
             </span>
           )}
@@ -106,10 +106,16 @@ const ProductCard = ({ product, promoLabel = "Promo" }: ProductCardProps) => {
         <Button
           onClick={handleAddToCart}
           disabled={addToCart.isPending || product.stock <= 0}
-          className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-full gap-2"
+          className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-full gap-2 max-md:px-2 max-md:text-xs"
         >
           <ShoppingCart className="h-4 w-4" />
-          {product.stock <= 0 ? "Rupture de stock" : "Ajouter au panier"}
+          {product.stock <= 0 ? (
+            "Rupture de stock"
+          ) : (
+            <span>
+              Ajouter<span className="max-md:sr-only"> au panier</span>
+            </span>
+          )}
         </Button>
       </div>
     </div>

@@ -61,20 +61,20 @@ const HeroCarousel = () => {
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
 
   return (
-    <div className="relative w-full h-[300px] md:h-[350px] overflow-hidden z-0">
+    <div className="relative w-full h-[280px] md:h-[350px] overflow-hidden z-0">
       {slides.map((slide, index) => (
         <div
           key={slide.id}
           className={`absolute inset-0 transition-opacity duration-700 ${
-            index === currentSlide ? "opacity-100" : "opacity-0"
+            index === currentSlide ? "opacity-100" : "pointer-events-none opacity-0"
           } ${slide.bgColor}`}
         >
-          <div className="container mx-auto px-4 h-full flex items-center justify-center">
-            <div className="text-center space-y-6 max-w-2xl">
-              <h2 className="text-4xl md:text-6xl font-heading font-bold text-foreground">
+          <div className="container mx-auto px-16 md:px-4 h-full flex items-center justify-center">
+            <div className="text-center space-y-4 md:space-y-6 max-w-2xl">
+              <h2 className="text-3xl md:text-6xl font-heading font-bold text-foreground">
                 {slide.title}
               </h2>
-              <p className="text-lg md:text-xl text-foreground/80">
+              <p className="text-base md:text-xl text-foreground/80">
                 {slide.subtitle}
               </p>
               <Button
@@ -92,26 +92,26 @@ const HeroCarousel = () => {
       {/* Navigation Arrows */}
       <button
         onClick={prevSlide}
-        className="absolute left-4 top-1/2 -translate-y-1/2 p-2 bg-card/80 backdrop-blur-sm rounded-full hover:bg-card smooth-transition z-10"
+        className="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 p-2 bg-card/80 backdrop-blur-sm rounded-full hover:bg-card smooth-transition z-10"
         aria-label="Previous slide"
       >
         <ChevronLeft className="h-6 w-6" />
       </button>
       <button
         onClick={nextSlide}
-        className="absolute right-4 top-1/2 -translate-y-1/2 p-2 bg-card/80 backdrop-blur-sm rounded-full hover:bg-card smooth-transition z-10"
+        className="absolute right-3 md:right-4 top-1/2 -translate-y-1/2 p-2 bg-card/80 backdrop-blur-sm rounded-full hover:bg-card smooth-transition z-10"
         aria-label="Next slide"
       >
         <ChevronRight className="h-6 w-6" />
       </button>
 
       {/* Dots */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+      <div className="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 flex gap-4 md:gap-2 z-10">
         {slides.map((_, index) => (
           <button
             key={index}
             onClick={() => setCurrentSlide(index)}
-            className={`w-2 h-2 rounded-full smooth-transition ${
+            className={`relative w-2 h-2 rounded-full smooth-transition before:absolute before:-inset-2 before:content-[''] md:before:hidden ${
               index === currentSlide ? "bg-foreground w-6" : "bg-foreground/40"
             }`}
             aria-label={`Go to slide ${index + 1}`}

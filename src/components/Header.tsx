@@ -50,14 +50,14 @@ const Header = () => {
 
   return (
     <header className="site-header bg-card border-b border-border shadow-sm">
-      <div className="site-header__inner flex h-full w-full items-center px-4">
-        <div className="flex w-full items-center gap-6">
+      <div className="site-header__inner flex w-full flex-col gap-2 px-4 py-2 md:h-full md:flex-row md:items-center md:gap-0 md:py-0">
+        <div className="flex w-full items-center gap-3 md:gap-6">
           {/* Logo */}
           <a href="/" className="site-header__logo flex-shrink-0">
             <img
               src="/logo.jpg"
               alt="AllNeed"
-              className="h-16 w-16 rounded object-contain md:h-20 md:w-20"
+              className="h-12 w-12 rounded object-contain md:h-20 md:w-20"
             />
           </a>
 
@@ -78,6 +78,7 @@ const Header = () => {
           {/* Icons */}
           <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-2">
             <button 
+              aria-label="Bons plans"
               onClick={() => navigate("/category/bons-plans")}
               className="relative flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary hover:text-primary smooth-transition"
             >
@@ -100,7 +101,7 @@ const Header = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent 
                   align="end" 
-                  className="w-64"
+                  className="w-64 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto"
                   onMouseEnter={handleMouseEnter}
                   onMouseLeave={handleMouseLeave}
                 >
@@ -183,7 +184,8 @@ const Header = () => {
               <DropdownMenu open={profileOpen} onOpenChange={setProfileOpen}>
                 <DropdownMenuTrigger asChild>
                   <button
-                    className="hover:text-primary smooth-transition p-2"
+                    aria-label="Mon compte"
+                    className="hover:text-primary smooth-transition p-2.5 md:p-2"
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                   >
@@ -192,7 +194,7 @@ const Header = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent 
                   align="end" 
-                  className="w-64"
+                  className="w-64 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto"
                   onMouseEnter={handleMouseEnter}
                   onMouseLeave={handleMouseLeave}
                 >
@@ -223,14 +225,16 @@ const Header = () => {
             
             <button 
               onClick={() => navigate("/favorites")}
-              className="hover:text-primary smooth-transition p-2 relative"
+              aria-label="Mes favoris"
+              className="hover:text-primary smooth-transition p-2.5 md:p-2 relative"
             >
               <Heart className="h-5 w-5" />
             </button>
             
             <button 
               onClick={() => navigate("/cart")}
-              className="hover:text-primary smooth-transition p-2 relative"
+              aria-label="Mon panier"
+              className="hover:text-primary smooth-transition p-2.5 md:p-2 relative"
             >
               <ShoppingCart className="h-5 w-5" />
               {cartCount > 0 && (
@@ -243,15 +247,19 @@ const Header = () => {
         </div>
 
         {/* Mobile Search */}
-        <div className="md:hidden mt-3">
-          <div className="relative">
+        <div className="md:hidden">
+          <form onSubmit={handleSearch} role="search" className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
-              placeholder="Rechercher…"
-              className="pl-10 bg-secondary border-border rounded-full"
+              enterKeyHint="search"
+              aria-label="Rechercher un produit"
+              placeholder="Rechercher un produit…"
+              className="h-11 pl-10 bg-secondary border-border rounded-full"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
             />
-          </div>
+          </form>
         </div>
       </div>
     </header>

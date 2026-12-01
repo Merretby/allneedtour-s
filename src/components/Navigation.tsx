@@ -232,7 +232,7 @@ const Navigation = () => {
             Tous les produits
           </button>
           {visibleCategories.map((category) => (
-            <div key={category.slug} className="min-w-[190px] md:min-w-0">
+            <div key={category.slug} className="flex-shrink-0 md:min-w-0">
               <button
                 onClick={() =>
                   navigate(
@@ -241,7 +241,7 @@ const Navigation = () => {
                     )}`
                   )
                 }
-                className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-foreground hover:bg-secondary hover:text-primary"
+                className="w-full whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm font-semibold text-foreground hover:bg-secondary hover:text-primary md:whitespace-normal"
               >
                 {category.name}
               </button>

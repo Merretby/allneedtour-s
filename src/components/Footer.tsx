@@ -80,7 +80,7 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="site-footer bg-background border-t border-border mt-20">
+    <footer className="site-footer bg-background border-t border-border mt-10 md:mt-20">
       {/* Top Banner Section */}
       <div className="bg-muted/30 border-b border-border">
         <div className="container mx-auto px-4 py-8">
@@ -124,7 +124,7 @@ const Footer = () => {
                     <li key={link.label}>
                       <button
                         onClick={() => navigate(link.path)}
-                        className="text-sm text-gray-300 hover:text-white smooth-transition text-left"
+                        className="text-sm text-gray-300 hover:text-white smooth-transition text-left max-md:py-1"
                       >
                         {link.label}
                       </button>
@@ -207,23 +207,23 @@ const Footer = () => {
                 <button onClick={() => navigate("/category/bons-plans")} className="underline hover:text-white">Bons Plans Beauté</button>.<br />
                 *Produits authentiques garantis. Livraison dans tout le Maroc.
               </p>
-              <div className="flex flex-wrap gap-x-4 gap-y-2">
+              <div className="flex gap-y-3 max-md:flex-col max-md:items-start md:flex-wrap md:gap-x-4 md:gap-y-2 max-md:[&>button]:text-left">
                 <button onClick={() => navigate("/contact")} className="hover:text-white">Mentions légales et CGU</button>
-                <span>|</span>
+                <span className="hidden md:inline">|</span>
                 <button onClick={() => navigate("/contact")} className="hover:text-white">Conditions générales de vente</button>
-                <span>|</span>
+                <span className="hidden md:inline">|</span>
                 <button onClick={() => navigate("/contact")} className="hover:text-white">Données personnelles et cookies</button>
-                <span>|</span>
+                <span className="hidden md:inline">|</span>
                 <button onClick={() => navigate("/contact")} className="hover:text-white">Cosmétovigilance et Nutrivigilance</button>
-                <span>|</span>
+                <span className="hidden md:inline">|</span>
                 <button onClick={() => navigate("/auth")} className="hover:text-white">Conditions Générales du programme de fidélité</button>
-                <span>|</span>
+                <span className="hidden md:inline">|</span>
                 <button onClick={() => navigate("/")} className="hover:text-white">Conditions de publication des avis</button>
-                <span>|</span>
+                <span className="hidden md:inline">|</span>
                 <button onClick={() => navigate("/")} className="hover:text-white">Accessibilité : non conforme</button>
-                <span>|</span>
+                <span className="hidden md:inline">|</span>
                 <button onClick={() => navigate("/contact")} className="hover:text-white">Qualités et caractéristiques environnementales</button>
-                <span>|</span>
+                <span className="hidden md:inline">|</span>
                 <button onClick={() => navigate("/")} className="hover:text-white">Sitemap</button>
               </div>
               <div className="flex items-center gap-2 pt-4">

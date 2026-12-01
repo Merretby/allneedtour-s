@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search as SearchIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,17 @@ const Search = () => {
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "");
   const [debouncedQuery, setDebouncedQuery] = useState(searchQuery);
   const [page, setPage] = useState(1);
+  const urlQuery = searchParams.get("q") || "";
+  const lastSyncedQuery = useRef(urlQuery);
+
+  // Follow searches started elsewhere (header, back button) without
+  // overwriting what the user is typing here.
+  useEffect(() => {
+    if (urlQuery === lastSyncedQuery.current) return;
+    lastSyncedQuery.current = urlQuery;
+    setSearchQuery(urlQuery);
+    setDebouncedQuery(urlQuery);
+  }, [urlQuery]);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 300);
@@ -25,6 +36,7 @@ const Search = () => {
   useEffect(() => {
     const current = searchParams.get("q") || "";
     if (current !== debouncedQuery) {
+      lastSyncedQuery.current = debouncedQuery;
       setSearchParams(debouncedQuery ? { q: debouncedQuery } : {}, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -111,7 +123,7 @@ const Search = () => {
         )}
 
         {products.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
