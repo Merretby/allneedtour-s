@@ -44,6 +44,15 @@ export class AuthRepository {
     return data;
   }
 
+  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
+    const { error } = await supabase
+      .from('users')
+      .update({ password_hash: passwordHash })
+      .eq('id', id);
+
+    if (error) throw error;
+  }
+
   async findUserById(id: string): Promise<User | null> {
     const { data, error } = await supabase
       .from('users')

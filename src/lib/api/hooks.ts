@@ -12,7 +12,7 @@ import {
   productsApi,
   usersApi,
 } from "@/lib/api/endpoints";
-import type { OrderStatus, ProductInput, User } from "@/lib/api/types";
+import type { OrderStatus, Product, ProductInput, User } from "@/lib/api/types";
 import { useAuth } from "@/context/AuthContext";
 
 interface ProductListParams {
@@ -22,6 +22,7 @@ interface ProductListParams {
   search?: string;
   minPrice?: number;
   maxPrice?: number;
+  withPriceRange?: boolean;
 }
 
 export const queryKeys = {
@@ -36,11 +37,29 @@ export const queryKeys = {
 
 /* ---------------------------------- products --------------------------------- */
 
-export function useProducts(params: ProductListParams = {}) {
+export function useProducts(
+  params: ProductListParams = {},
+  options: { enabled?: boolean } = {}
+) {
   return useQuery({
     queryKey: queryKeys.products(params),
     queryFn: () => productsApi.list(params),
+    enabled: options.enabled ?? true,
   });
+}
+
+/**
+ * Put a product we already have (from a list) in the cache before opening its
+ * page, so the page shows instantly and refreshes in the background.
+ */
+export function useSeedProduct() {
+  const queryClient = useQueryClient();
+  return (product: Product) => {
+    const key = queryKeys.product(product.slug || product.id);
+    if (!queryClient.getQueryData(key)) {
+      queryClient.setQueryData(key, product, { updatedAt: 0 });
+    }
+  };
 }
 
 export function useProduct(id?: string) {
@@ -48,6 +67,24 @@ export function useProduct(id?: string) {
     queryKey: queryKeys.product(id ?? ""),
     queryFn: () => productsApi.get(id as string),
     enabled: Boolean(id),
+  });
+}
+
+/** Products the admin chose for the home page, in order. */
+export function useRecommendations() {
+  return useQuery({
+    queryKey: ["products", "recommendations"],
+    queryFn: () => productsApi.recommendations(),
+  });
+}
+
+export function useSetRecommendations() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (productIds: string[]) => productsApi.setRecommendations(productIds),
+    onSuccess: (products) => {
+      queryClient.setQueryData(["products", "recommendations"], products);
+    },
   });
 }
 
@@ -187,18 +224,19 @@ export function useUpdateOrderStatus() {
   });
 }
 
-export function useAdminProducts(page = 1) {
+export function useAdminProducts(page = 1, search = "", options: { enabled?: boolean } = {}) {
   const { user } = useAuth();
   return useQuery({
-    queryKey: ["admin", "products", page],
+    queryKey: ["admin", "products", page, search],
     // Base pricing: admins must always see the normal price, never the
     // Black Friday price that customers see while a campaign runs.
     queryFn: () =>
       productsApi.list(
-        { page, limit: 100, pricing: "base" },
+        { page, limit: 50, pricing: "base", search: search || undefined },
         { auth: true }
       ),
-    enabled: user?.role === "admin",
+    enabled: user?.role === "admin" && (options.enabled ?? true),
+    placeholderData: (previous) => previous,
   });
 }
 

@@ -10,6 +10,8 @@ export interface User {
 
 export interface Product {
   id: string;
+  /** Readable URL name, e.g. "palette-nude-rose-gold-12-teintes". */
+  slug?: string | null;
   name: string;
   description: string;
   price: number | string;

@@ -6,21 +6,30 @@ import { ErrorCodes } from '../../common/errors/error-codes.js';
 import { calculatePagination, createPaginatedResult, PaginationParams } from '../../common/utils/pagination.js';
 import { uploadProductImage } from './products.storage.js';
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const CATEGORY_AVAILABILITY_TTL_MS = 5 * 60_000;
+const categoryAvailabilityCache = new Map<string, { value: boolean; expires: number }>();
+
 export class ProductsService {
   constructor(
     private repository: ProductsRepository,
     private campaignsRepository: CampaignsRepository = new CampaignsRepository()
   ) {}
 
-  async getProduct(id: string, basePricing = false): Promise<Product> {
-    const product = await this.repository.findById(id);
+  /** Accepts a product id or its slug, so old /product/<id> links keep working. */
+  async getProduct(idOrSlug: string, basePricing = false): Promise<Product> {
+    const [product, promoMap] = await Promise.all([
+      UUID_PATTERN.test(idOrSlug)
+        ? this.repository.findById(idOrSlug)
+        : this.repository.findBySlug(idOrSlug.toLowerCase()),
+      basePricing ? Promise.resolve(null) : this.campaignsRepository.getActivePromoMap(),
+    ]);
     if (!product) {
       throw AppError.notFound('Product not found', ErrorCodes.PRODUCT_NOT_FOUND);
     }
 
-    if (basePricing) return product;
-
-    const promoMap = await this.campaignsRepository.getActivePromoMap();
+    if (!promoMap) return product;
     return applyCampaignPricing(product, promoMap);
   }
 
@@ -31,10 +40,12 @@ export class ProductsService {
       minPrice?: number;
       maxPrice?: number;
       basePricing?: boolean;
+      /** The min/max price costs two extra queries: only pages with a price filter ask for it. */
+      withPriceRange?: boolean;
     }
   ) {
     const { page, limit, offset } = calculatePagination(params);
-    const [{ products, total }, priceRange] = await Promise.all([
+    const [{ products, total }, priceRange, promoMap] = await Promise.all([
       this.repository.findAll(
       limit,
       offset,
@@ -43,20 +54,58 @@ export class ProductsService {
       params.minPrice,
       params.maxPrice
       ),
-      this.repository.findPriceBounds(params.category, params.search),
+      params.withPriceRange
+        ? this.repository.findPriceBounds(params.category, params.search)
+        : Promise.resolve(undefined),
+      params.basePricing
+        ? Promise.resolve(new Map<string, number>())
+        : this.campaignsRepository.getActivePromoMap(),
     ]);
     const result = createPaginatedResult(products, total, page, limit);
     const resultWithPriceRange = { ...result, priceRange };
 
-    if (params.basePricing) return resultWithPriceRange;
-
-    const promoMap = await this.campaignsRepository.getActivePromoMap();
     if (promoMap.size === 0) return resultWithPriceRange;
 
     return {
       ...resultWithPriceRange,
       data: resultWithPriceRange.data.map((product) => applyCampaignPricing(product, promoMap)),
     };
+  }
+
+  /** For each navigation group, whether any product exists in its categories. */
+  async getCategoryAvailability(
+    groups: Record<string, string[]>
+  ): Promise<Record<string, boolean>> {
+    const now = Date.now();
+    const entries = await Promise.all(
+      Object.entries(groups).map(async ([key, categories]) => {
+        const cacheKey = [...categories].sort().join('\u0000');
+        const cached = categoryAvailabilityCache.get(cacheKey);
+        if (cached && cached.expires > now) return [key, cached.value] as const;
+        const value = await this.repository.hasProductsIn(categories);
+        categoryAvailabilityCache.set(cacheKey, { value, expires: now + CATEGORY_AVAILABILITY_TTL_MS });
+        return [key, value] as const;
+      })
+    );
+    return Object.fromEntries(entries);
+  }
+
+  async getRecommended(): Promise<Product[]> {
+    const [products, promoMap] = await Promise.all([
+      this.repository.findRecommended(),
+      this.campaignsRepository.getActivePromoMap(),
+    ]);
+    if (promoMap.size === 0) return products;
+    return products.map((product) => applyCampaignPricing(product, promoMap));
+  }
+
+  async setRecommended(productIds: string[]): Promise<Product[]> {
+    const unique = [...new Set(productIds)];
+    if (unique.length > 0 && (await this.repository.countExisting(unique)) !== unique.length) {
+      throw AppError.badRequest('One or more products do not exist');
+    }
+    await this.repository.replaceRecommended(unique);
+    return this.getRecommended();
   }
 
   async createProduct(input: CreateProductInput): Promise<Product> {

@@ -160,7 +160,7 @@ const Orders = () => {
                       className="flex items-center gap-4 border-b border-border pb-4 last:border-b-0"
                     >
                       <img
-                        src={resolveImageUrl(item.product?.image_url)}
+                        src={resolveImageUrl(item.product?.image_url, 200)}
                         alt={item.product?.name ?? "Produit"}
                         className="w-16 h-16 rounded-lg object-cover"
                       />

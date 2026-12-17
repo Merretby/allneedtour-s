@@ -5,7 +5,7 @@ import { AuthService } from './auth.service.js';
 import { AuthRepository } from './auth.repository.js';
 import { validate } from '../../common/middlewares/validate.js';
 import { authenticate } from '../../common/middlewares/auth.js';
-import { registerSchema, loginSchema } from './auth.schema.js';
+import { registerSchema, loginSchema, changePasswordSchema } from './auth.schema.js';
 
 export async function authRouter(fastify: FastifyInstance): Promise<void> {
   const repository = new AuthRepository();
@@ -22,6 +22,12 @@ export async function authRouter(fastify: FastifyInstance): Promise<void> {
     '/login',
     { preHandler: [validate(loginSchema)] },
     controller.login.bind(controller) as unknown as RouteHandlerMethod
+  );
+
+  fastify.post(
+    '/change-password',
+    { preHandler: [authenticate, validate(changePasswordSchema)] },
+    controller.changePassword.bind(controller) as unknown as RouteHandlerMethod
   );
 
   fastify.get(

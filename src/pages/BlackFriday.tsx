@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
+import ProductGridSkeleton from "@/components/ProductGridSkeleton";
 import { Button } from "@/components/ui/button";
 import { useBlackFriday } from "@/lib/api/hooks";
 import { formatDate } from "@/lib/format";
@@ -40,7 +41,7 @@ const BlackFriday = () => {
         </div>
 
         {isLoading && (
-          <p className="py-16 text-center text-muted-foreground">Chargement…</p>
+          <ProductGridSkeleton />
         )}
 
         {!isLoading && (isError || !active) && (

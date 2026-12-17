@@ -2,6 +2,7 @@ import { supabase } from '../../db/client.js';
 
 export interface Product {
   id: string;
+  slug: string;
   name: string;
   description: string;
   price: number;
@@ -46,6 +47,65 @@ export class ProductsRepository {
 
     if (error) return null;
     return data;
+  }
+
+  async findBySlug(slug: string): Promise<Product | null> {
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .eq('slug', slug)
+      .maybeSingle();
+
+    if (error) return null;
+    return data;
+  }
+
+  /** Products the admin picked for the home page, in their chosen order. */
+  async findRecommended(): Promise<Product[]> {
+    const { data, error } = await supabase
+      .from('product_recommendations')
+      .select('position, product:products(*)')
+      .order('position', { ascending: true });
+
+    if (error) throw error;
+    return (data || [])
+      .map((row) => (row as unknown as { product: Product | null }).product)
+      .filter((product): product is Product => Boolean(product));
+  }
+
+  async replaceRecommended(productIds: string[]): Promise<void> {
+    const { error: deleteError } = await supabase
+      .from('product_recommendations')
+      .delete()
+      .not('product_id', 'is', null);
+    if (deleteError) throw deleteError;
+
+    if (productIds.length === 0) return;
+    const { error } = await supabase
+      .from('product_recommendations')
+      .insert(productIds.map((product_id, position) => ({ product_id, position })));
+    if (error) throw error;
+  }
+
+  async countExisting(ids: string[]): Promise<number> {
+    const { count, error } = await supabase
+      .from('products')
+      .select('id', { count: 'exact', head: true })
+      .in('id', ids);
+    if (error) throw error;
+    return count || 0;
+  }
+
+  /** True when at least one product belongs to one of these categories. */
+  async hasProductsIn(categories: string[]): Promise<boolean> {
+    if (categories.length === 0) return false;
+    const { data, error } = await supabase
+      .from('products')
+      .select('id')
+      .in('category', categories)
+      .limit(1);
+    if (error) throw error;
+    return (data?.length ?? 0) > 0;
   }
 
   async findAll(

@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import TopBar from "@/components/TopBar";
 import Header from "@/components/Header";
 import Navigation from "@/components/Navigation";
 import HeroCarousel from "@/components/HeroCarousel";
+import ProductGridSkeleton from "@/components/ProductGridSkeleton";
 import ProductCarousel from "@/components/ProductCarousel";
 import SeasonalBanner from "@/components/SeasonalBanner";
 import Footer from "@/components/Footer";
@@ -14,19 +15,23 @@ import { Globe } from "lucide-react";
 import { Star } from "lucide-react";
 import { Tag } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useBlackFriday, useProducts } from "@/lib/api/hooks";
-import { formatPrice, resolveImageUrl, toNumber } from "@/lib/format";
+import { useBlackFriday, useProducts, useRecommendations, useSeedProduct } from "@/lib/api/hooks";
+import { formatPrice, productPath, resolveImageUrl, toNumber } from "@/lib/format";
 
 const Index = () => {
   const navigate = useNavigate();
+  const seedProduct = useSeedProduct();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("bestsellers");
-  const [showProducts, setShowProducts] = useState(false);
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
 
   const { data, isLoading } = useProducts({ limit: 12 });
+  const { data: picks, isLoading: picksLoading } = useRecommendations();
   const { data: blackFriday } = useBlackFriday();
   const recommendedProducts = data?.data ?? [];
+  // The admin's picks, or the latest products until the admin chooses some.
+  const featuredProducts = picks && picks.length > 0 ? picks : recommendedProducts;
+  const featuredLoading = picksLoading || (!picks?.length && isLoading);
   const deals = recommendedProducts.filter(
     (product) => toNumber(product.compare_at_price) > toNumber(product.price)
   );
@@ -34,6 +39,8 @@ const Index = () => {
     activeTab === "bestsellers"
       ? recommendedProducts.slice(0, 4)
       : (deals.length > 0 ? deals : recommendedProducts).slice(0, 4);
+  const seeMorePath =
+    activeTab === "bestsellers" ? "/category/nouveautes" : "/category/bons-plans";
 
   const brands = [
     { name: "MAKEUP BY MARIO", category: "Maquillage" },
@@ -60,21 +67,21 @@ const Index = () => {
       rating: 5,
       comment:
         "Livraison rapide et produits de qualité ! Je recommande vivement.",
-      photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face",
+      photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face&fm=webp&q=75",
     },
     {
       id: 2,
       name: "Amina K.",
       rating: 5,
       comment: "Le meilleur site pour les produits K-Beauty au Maroc !",
-      photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face",
+      photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face&fm=webp&q=75",
     },
     {
       id: 3,
       name: "Leila B.",
       rating: 5,
       comment: "Service client au top, emballage soigné. Parfait !",
-      photo: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
+      photo: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face&fm=webp&q=75",
     },
   ];
 
@@ -142,143 +149,95 @@ const Index = () => {
             Une sélection personnalisée pour vous
           </p>
         </div>
-        <ProductCarousel products={recommendedProducts} />
-        {isLoading && (
-          <p className="text-center text-muted-foreground mt-4">Chargement des produits…</p>
+        {featuredLoading ? (
+          <ProductGridSkeleton count={4} />
+        ) : (
+          <ProductCarousel products={featuredProducts} />
         )}
       </section>
 
       {/* Best-sellers & Deals Section */}
-      <section className="bg-secondary relative">
-        <div className="container mx-auto px-4">
-          <div 
-            className="flex flex-col items-center justify-center transition-all duration-500 ease-out max-md:!min-h-0 max-md:!max-h-none max-md:!py-10"
-            style={{
-              minHeight: '300px',
-              maxHeight: showProducts ? '2000px' : '300px',
-              paddingTop: showProducts ? '80px' : '0',
-              paddingBottom: showProducts ? '80px' : '0',
-            }}
-          >
-            {/* Tabs Container */}
-            <div 
-              className="flex gap-24 transition-all duration-500 ease-out max-md:!mb-6 max-md:!mt-0 max-md:w-full max-md:gap-4"
-              style={{
-                marginTop: showProducts ? '0' : '80px',
-                marginBottom: showProducts ? '32px' : '16px',
-              }}
+      <section className="bg-secondary">
+        <div className="container mx-auto px-4 py-10 md:py-16">
+          <div className="mb-8 flex flex-col items-center gap-6">
+            <div
+              role="tablist"
+              aria-label="Sélection"
+              className="inline-flex rounded-full border border-border bg-card p-1 shadow-sm"
             >
-              <button
-                onClick={() => setActiveTab("bestsellers")}
-                onMouseEnter={() => setShowProducts(true)}
-                onMouseLeave={() => setShowProducts(false)}
-                className={`px-3 py-3 text-base max-md:flex-1 md:px-10 md:py-4 md:text-xl font-semibold rounded-xl transition-all duration-300 shadow-md ${
-                  activeTab === "bestsellers" 
-                    ? "bg-primary text-primary-foreground scale-105" 
-                    : "bg-card text-foreground hover:shadow-lg"
-                }`}
-              >
-                Best-sellers
-              </button>
-              
-              <button
-                onClick={() => setActiveTab("deals")}
-                onMouseEnter={() => setShowProducts(true)}
-                onMouseLeave={() => setShowProducts(false)}
-                className={`px-3 py-3 text-base max-md:flex-1 md:px-10 md:py-4 md:text-xl font-semibold rounded-xl transition-all duration-300 shadow-md ${
-                  activeTab === "deals" 
-                    ? "bg-primary text-primary-foreground scale-105" 
-                    : "bg-card text-foreground hover:shadow-lg"
-                }`}
-              >
-                Bonnes affaires
-              </button>
-            </div>
-            
-            {/* Voir plus button when not hovering */}
-            <div 
-              className="transition-opacity duration-300 max-md:hidden"
-              style={{
-                opacity: showProducts ? 0 : 1,
-                height: showProducts ? 0 : 'auto',
-                overflow: 'hidden'
-              }}
-            >
-              <Button variant="link" className="text-primary text-lg">
-                Voir plus →
-              </Button>
-            </div>
-
-            {/* Products Container */}
-            <div 
-              className="w-full transition-all duration-500 ease-out max-md:!max-h-none max-md:!overflow-visible max-md:!opacity-100"
-              onMouseEnter={() => setShowProducts(true)}
-              onMouseLeave={() => setShowProducts(false)}
-              style={{
-                maxHeight: showProducts ? '2000px' : '0',
-                opacity: showProducts ? 1 : 0,
-                overflow: showProducts ? 'visible' : 'hidden',
-              }}
-            >
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6 md:px-4">
-                {/* Show 3 products */}
-                {activeProducts.slice(0, 3).map((product) => (
-                  <a key={product.id} href={`/product/${product.id}`} className="hover-lift">
-                    <div className="aspect-square bg-secondary rounded-xl mb-3 overflow-hidden">
-                      <img
-                        src={resolveImageUrl(product.image_url)}
-                        alt={product.name}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <h3 className="font-medium text-sm text-foreground line-clamp-2 mb-1">
-                      {product.name}
-                    </h3>
-                    <p className="font-semibold text-primary max-md:text-foreground">{formatPrice(product.price)}</p>
-                    {toNumber(product.compare_at_price) > toNumber(product.price) && (
-                      <p className="text-sm text-muted-foreground line-through">
-                        {formatPrice(product.compare_at_price)}
-                      </p>
-                    )}
-                  </a>
-                ))}
-
-                {/* 4th card with "Savoir plus" */}
-                <div
-                  onClick={() => navigate(activeTab === "bestsellers" ? "/category/nouveautes" : "/category/bons-plans")}
-                  className="relative aspect-square rounded-xl overflow-hidden group cursor-pointer hover-lift"
+              {[
+                { value: "bestsellers", label: "Best-sellers" },
+                { value: "deals", label: "Bonnes affaires" },
+              ].map((option) => (
+                <button
+                  key={option.value}
+                  role="tab"
+                  aria-selected={activeTab === option.value}
+                  onClick={() => setActiveTab(option.value)}
+                  className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors md:px-8 md:py-2.5 md:text-base ${
+                    activeTab === option.value
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
                 >
-                  <div className="absolute inset-0">
-                    <img
-                      src={resolveImageUrl(activeProducts[3]?.image_url ?? activeProducts[0]?.image_url)}
-                      alt="Voir plus"
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/60 group-hover:bg-black/70 transition-all duration-300"></div>
-                  </div>
-                  <div className="relative h-full flex flex-col items-center justify-center text-white p-3 md:p-6">
-                    <h3 className="text-base md:text-2xl font-bold mb-3 md:mb-4 text-center">
-                      {activeTab === "bestsellers" ? "Découvrir tous nos Best-sellers" : "Voir toutes nos Bonnes affaires"}
-                    </h3>
-                    <Button 
-                      size="lg"
-                      className="bg-white text-foreground hover:bg-white/90 rounded-full font-semibold max-md:h-9 max-md:px-4"
-                    >
-                      Savoir plus →
-                    </Button>
-                  </div>
-                </div>
-              </div>
-              
-              {showProducts && (
-                <div className="flex justify-center mt-8 max-md:hidden">
-                  <Button variant="link" className="text-primary text-lg">
-                    Voir plus →
-                  </Button>
-                </div>
-              )}
+                  {option.label}
+                </button>
+              ))}
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
+            {activeProducts.slice(0, 3).map((product) => (
+              <Link
+                key={product.id}
+                to={productPath(product)}
+                onClick={() => seedProduct(product)}
+                className="group hover-lift"
+              >
+                <div className="mb-3 aspect-square overflow-hidden rounded-xl bg-card">
+                  <img
+                    src={resolveImageUrl(product.image_url, 400)}
+                    alt={product.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover smooth-transition group-hover:scale-105"
+                  />
+                </div>
+                <h3 className="mb-1 line-clamp-2 font-sans text-sm font-medium text-foreground">
+                  {product.name}
+                </h3>
+                <div className="flex items-baseline gap-2">
+                  <p className="font-semibold text-foreground">{formatPrice(product.price)}</p>
+                  {toNumber(product.compare_at_price) > toNumber(product.price) && (
+                    <p className="text-sm text-muted-foreground line-through">
+                      {formatPrice(product.compare_at_price)}
+                    </p>
+                  )}
+                </div>
+              </Link>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => navigate(seeMorePath)}
+              className="group relative aspect-square overflow-hidden rounded-xl hover-lift"
+            >
+              <img
+                src={resolveImageUrl(activeProducts[3]?.image_url ?? activeProducts[0]?.image_url, 400)}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <span className="absolute inset-0 bg-black/55 transition-colors group-hover:bg-black/65" />
+              <span className="relative flex h-full flex-col items-center justify-center gap-3 p-3 text-white md:gap-4 md:p-6">
+                <span className="text-center font-heading text-base font-bold md:text-2xl">
+                  {activeTab === "bestsellers"
+                    ? "Découvrir tous nos Best-sellers"
+                    : "Voir toutes nos Bonnes affaires"}
+                </span>
+                <span className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-foreground">
+                  Voir tout →
+                </span>
+              </span>
+            </button>
           </div>
         </div>
       </section>
@@ -297,7 +256,7 @@ const Index = () => {
           <SeasonalBanner title="Collection Été" bgColor="bg-wellness" />
           <SeasonalBanner title="Hydratation Intense" bgColor="bg-primary" />
           <SeasonalBanner title="Hiver Cocooning" bgColor="bg-accent" />
-          <SeasonalBanner title="Protection Solaire" bgColor="bg-secondary" />
+          <SeasonalBanner title="Protection Solaire" bgColor="bg-[hsl(40_60%_88%)]" />
         </div>
       </section>
 

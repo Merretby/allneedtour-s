@@ -22,6 +22,8 @@ interface ProductListParams {
   minPrice?: number;
   maxPrice?: number;
   pricing?: "base";
+  /** Also return the min/max price (costs extra work: only for pages with a price filter). */
+  withPriceRange?: boolean;
 }
 
 interface OrderListParams {
@@ -48,6 +50,9 @@ export const authApi = {
     apiFetch<AuthResponse>("/auth/register", { method: "POST", body: input, auth: false }),
 
   me: () => apiFetch<User>("/auth/me"),
+
+  changePassword: (input: { currentPassword: string; newPassword: string }) =>
+    apiFetch<{ changed: boolean }>("/auth/change-password", { method: "POST", body: input }),
 };
 
 export const productsApi = {
@@ -56,7 +61,26 @@ export const productsApi = {
       auth: options.auth ?? false,
     }),
 
-  get: (id: string) => apiFetch<Product>(`/products/${id}`, { auth: false }),
+  /** Accepts a product id or slug. */
+  get: (idOrSlug: string) =>
+    apiFetch<Product>(`/products/${encodeURIComponent(idOrSlug)}`, { auth: false }),
+
+  /** For each group of categories, whether it has at least one product. */
+  categoryAvailability: (groups: Record<string, string[]>) =>
+    apiFetch<Record<string, boolean>>("/products/category-availability", {
+      method: "POST",
+      body: { groups },
+      auth: false,
+    }),
+
+  recommendations: () =>
+    apiFetch<Product[]>("/products/recommendations", { auth: false }),
+
+  setRecommendations: (productIds: string[]) =>
+    apiFetch<Product[]>("/products/recommendations", {
+      method: "PUT",
+      body: { productIds },
+    }),
 
   uploadImage: (file: File) => {
     const formData = new FormData();

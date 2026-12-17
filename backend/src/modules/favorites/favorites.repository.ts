@@ -27,7 +27,7 @@ export class FavoritesRepository {
       .from('favorites')
       .select(`
         *,
-        product:products(id, name, description, price, compare_at_price, image_url, category, brand, stock)
+        product:products(id, slug, name, description, price, compare_at_price, image_url, category, brand, stock)
       `)
       .eq('user_id', userId)
       .order('created_at', { ascending: false });

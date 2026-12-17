@@ -82,7 +82,7 @@ const Auth = () => {
             <User className="h-8 w-8 text-primary" />
           </div>
           <img
-            src="/logo.jpg"
+            src="/logo.webp"
             alt="allneed"
             className="mx-auto mb-2 h-28 w-28 rounded object-contain"
           />

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { supabase } from '../../db/client.js';
 import { AppError } from '../../common/errors/AppError.js';
+import { toWebp } from './products.images.js';
 
 const BUCKET = 'product-images';
 
@@ -55,10 +56,13 @@ export async function uploadProductImage(
 
   await ensureBucket();
 
-  const path = `products/${randomUUID()}.${extension}`;
+  // Store a WebP copy (lighter, max 1600px wide); keep the original only if it cannot be converted.
+  const optimized = await toWebp(buffer, mimetype, 1600);
+  const storedExtension = optimized.contentType === 'image/webp' ? 'webp' : extension;
+  const path = `products/${randomUUID()}.${storedExtension}`;
 
-  const { error } = await supabase.storage.from(BUCKET).upload(path, buffer, {
-    contentType: mimetype,
+  const { error } = await supabase.storage.from(BUCKET).upload(path, optimized.buffer, {
+    contentType: optimized.contentType,
     cacheControl: '31536000',
     upsert: false,
   });

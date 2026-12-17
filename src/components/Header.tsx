@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, User, Heart, ShoppingCart, Tag, Package, MessageSquare, MapPin, Gift, CreditCard, Store, Clock, Shield, LogOut, LayoutDashboard } from "lucide-react";
+import { Search, User, Heart, ShoppingCart, Tag, Package, Gift, Clock, Shield, LogOut, LayoutDashboard, Repeat } from "lucide-react";
 import MobileMenu from "@/components/MobileMenu";
 import NotificationToggle from "@/components/NotificationToggle";
 import { Input } from "@/components/ui/input";
@@ -23,23 +23,45 @@ const Header = () => {
   const cartCount = (cart ?? []).reduce((sum, item) => sum + item.quantity, 0);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  let hoverTimeout: NodeJS.Timeout | null = null;
+  // Kept in a ref so a pending close survives re-renders and can be cancelled
+  // when the pointer moves from the icon into the menu.
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelClose = () => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  };
 
   const handleMouseEnter = () => {
-    if (hoverTimeout) clearTimeout(hoverTimeout);
+    cancelClose();
     setProfileOpen(true);
   };
 
   const handleMouseLeave = () => {
-    hoverTimeout = setTimeout(() => {
-      setProfileOpen(false);
-    }, 200);
+    cancelClose();
+    closeTimer.current = setTimeout(() => setProfileOpen(false), 300);
+  };
+
+  useEffect(() => cancelClose, []);
+
+  // With a mouse the menu already opened on hover, so the click that follows
+  // must not toggle it shut again.
+  const keepOpenOnMouseClick = (event: React.PointerEvent) => {
+    if (event.pointerType === "mouse" && profileOpen) event.preventDefault();
   };
 
   const handleSignOut = () => {
     logout();
     toast.success("Déconnexion réussie");
     navigate("/");
+  };
+
+  const handleSwitchAccount = () => {
+    logout();
+    toast.info("Connectez-vous avec un autre compte");
+    navigate("/auth");
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -58,7 +80,7 @@ const Header = () => {
           {/* Logo */}
           <a href="/" className="site-header__logo flex-shrink-0">
             <img
-              src="/logo.jpg"
+              src="/logo.webp"
               alt="AllNeed"
               className="h-12 w-12 rounded object-contain md:h-20 md:w-20"
             />
@@ -92,10 +114,12 @@ const Header = () => {
             </button>
             
             {isAuthenticated ? (
-              <DropdownMenu open={profileOpen} onOpenChange={setProfileOpen}>
+              <DropdownMenu open={profileOpen} onOpenChange={setProfileOpen} modal={false}>
                 <DropdownMenuTrigger asChild>
-                  <button 
+                  <button
+                    aria-label="Mon compte"
                     className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary hover:text-primary smooth-transition"
+                    onPointerDown={keepOpenOnMouseClick}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                   >
@@ -118,11 +142,6 @@ const Header = () => {
                     <span>Vos commandes</span>
                   </DropdownMenuItem>
                   
-                  <DropdownMenuItem className="cursor-pointer py-2">
-                    <MessageSquare className="mr-2 h-4 w-4" />
-                    <span>Vos avis</span>
-                  </DropdownMenuItem>
-                  
                   <DropdownMenuItem onClick={() => navigate("/profile")} className="cursor-pointer py-2">
                     <User className="mr-2 h-4 w-4" />
                     <span>Votre profil</span>
@@ -133,27 +152,17 @@ const Header = () => {
                     <span>Coupons et offres</span>
                   </DropdownMenuItem>
                   
-                  <DropdownMenuItem className="cursor-pointer py-2">
-                    <CreditCard className="mr-2 h-4 w-4" />
-                    <span>Solde de crédit</span>
+                  <DropdownMenuItem onClick={() => navigate("/favorites")} className="cursor-pointer py-2">
+                    <Heart className="mr-2 h-4 w-4" />
+                    <span>Vos favoris</span>
                   </DropdownMenuItem>
-                  
-                  <DropdownMenuItem className="cursor-pointer py-2">
-                    <Store className="mr-2 h-4 w-4" />
-                    <span>Magasins suivis</span>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem className="cursor-pointer py-2">
+
+                  <DropdownMenuItem onClick={() => navigate("/history")} className="cursor-pointer py-2">
                     <Clock className="mr-2 h-4 w-4" />
                     <span>Historique</span>
                   </DropdownMenuItem>
-                  
-                  <DropdownMenuItem className="cursor-pointer py-2">
-                    <MapPin className="mr-2 h-4 w-4" />
-                    <span>Adresses</span>
-                  </DropdownMenuItem>
-                  
-                  <DropdownMenuItem className="cursor-pointer py-2">
+
+                  <DropdownMenuItem onClick={() => navigate("/profile#securite")} className="cursor-pointer py-2">
                     <Shield className="mr-2 h-4 w-4" />
                     <span>Sécurité du compte</span>
                   </DropdownMenuItem>
@@ -172,8 +181,8 @@ const Header = () => {
                     </DropdownMenuItem>
                   )}
                   
-                  <DropdownMenuItem className="cursor-pointer py-2">
-                    <User className="mr-2 h-4 w-4" />
+                  <DropdownMenuItem onClick={handleSwitchAccount} className="cursor-pointer py-2">
+                    <Repeat className="mr-2 h-4 w-4" />
                     <span>Changer de compte</span>
                   </DropdownMenuItem>
                   
@@ -184,11 +193,12 @@ const Header = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <DropdownMenu open={profileOpen} onOpenChange={setProfileOpen}>
+              <DropdownMenu open={profileOpen} onOpenChange={setProfileOpen} modal={false}>
                 <DropdownMenuTrigger asChild>
                   <button
                     aria-label="Mon compte"
                     className="hover:text-primary smooth-transition p-2.5 md:p-2"
+                    onPointerDown={keepOpenOnMouseClick}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                   >
@@ -218,9 +228,9 @@ const Header = () => {
                     <span>Coupons et offres</span>
                   </DropdownMenuItem>
                   
-                  <DropdownMenuItem className="cursor-pointer py-2">
-                    <Store className="mr-2 h-4 w-4" />
-                    <span>Magasins</span>
+                  <DropdownMenuItem onClick={() => navigate("/history")} className="cursor-pointer py-2">
+                    <Clock className="mr-2 h-4 w-4" />
+                    <span>Historique</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

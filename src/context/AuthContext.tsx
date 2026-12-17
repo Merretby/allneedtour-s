@@ -11,6 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { authApi } from "@/lib/api/endpoints";
 import { ApiError } from "@/lib/api/client";
 import type { AuthResponse, User } from "@/lib/api/types";
+import { clearRecentlyViewed } from "@/lib/recently-viewed";
 import {
   AUTH_STORAGE_KEY,
   clearAuthStorage,
@@ -46,13 +47,17 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [auth, setAuth] = useState<StoredAuth | null>(() => readAuthStorage());
-  const [isLoading, setIsLoading] = useState(true);
+  // A user saved from a previous visit is shown right away; it is refreshed
+  // from the API in the background (the API checks the token on every call).
+  const [isLoading, setIsLoading] = useState(() => {
+    const stored = readAuthStorage();
+    return Boolean(stored?.token && !stored.user);
+  });
 
   useEffect(() => {
     clearLegacyDemoStorage();
 
     if (auth?.token) {
-      setIsLoading(true);
       authApi
         .me()
         .then((user) => {
@@ -107,6 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     clearAuthStorage();
+    clearRecentlyViewed();
     setAuth(null);
     queryClient.clear();
   }, [queryClient]);

@@ -2,7 +2,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { env } from '../../config/env.js';
 import { AuthRepository, User } from './auth.repository.js';
-import { RegisterInput, LoginInput } from './auth.schema.js';
+import { RegisterInput, LoginInput, ChangePasswordInput } from './auth.schema.js';
 import { AppError } from '../../common/errors/AppError.js';
 import { ErrorCodes } from '../../common/errors/error-codes.js';
 
@@ -53,6 +53,24 @@ export class AuthService {
     }
     const { password_hash, ...userWithoutPassword } = user;
     return userWithoutPassword;
+  }
+
+  async changePassword(userId: string, input: ChangePasswordInput): Promise<void> {
+    const user = await this.repository.findUserById(userId);
+    if (!user) {
+      throw AppError.notFound('User not found', ErrorCodes.USER_NOT_FOUND);
+    }
+
+    const isValidPassword = await bcrypt.compare(input.currentPassword, user.password_hash);
+    if (!isValidPassword) {
+      throw AppError.badRequest('Mot de passe actuel incorrect', ErrorCodes.INVALID_CREDENTIALS);
+    }
+
+    if (input.currentPassword === input.newPassword) {
+      throw AppError.badRequest('Le nouveau mot de passe doit être différent de l’actuel');
+    }
+
+    await this.repository.updatePasswordHash(userId, await bcrypt.hash(input.newPassword, 10));
   }
 
   private generateToken(userId: string, email: string, role: User['role']): string {

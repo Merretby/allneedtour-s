@@ -11,7 +11,10 @@ export function toNumber(value: number | string | null | undefined): number {
 
 export function formatPrice(value: number | string | null | undefined): string {
   const amount = toNumber(value);
-  const formatted = Number.isInteger(amount) ? amount.toString() : amount.toFixed(2);
+  const formatted = amount.toLocaleString("fr-FR", {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
   return `${formatted} Dhs`;
 }
 
@@ -25,7 +28,11 @@ export function discountPercent(
   return Math.round(((original - current) / original) * 100);
 }
 
-export function resolveImageUrl(url?: string | null): string {
+/**
+ * Address of a product photo. Photos served by our API come back as WebP,
+ * resized to `width` pixels (200, 400, 800 or 1200).
+ */
+export function resolveImageUrl(url?: string | null, width = 800): string {
   if (!url) return "/placeholder.svg";
   if (/^https?:\/\//.test(url)) {
     try {
@@ -38,7 +45,7 @@ export function resolveImageUrl(url?: string | null): string {
         );
         return `${API_BASE_URL}/products/stored-image?path=${encodeURIComponent(
           path
-        )}`;
+        )}&w=${width}`;
       }
       if (
         parsed.protocol === "https:" &&
@@ -46,14 +53,18 @@ export function resolveImageUrl(url?: string | null): string {
           parsed.hostname
         )
       ) {
-        return `${API_BASE_URL}/products/image?url=${encodeURIComponent(url)}`;
+        return `${API_BASE_URL}/products/image?url=${encodeURIComponent(url)}&w=${width}`;
       }
     } catch {
       return "/placeholder.svg";
     }
   }
   if (/^(https?:\/\/|blob:|data:)/.test(url)) return url;
-  return url.startsWith("/") ? url : `/${url}`;
+  const local = url.startsWith("/") ? url : `/${url}`;
+  // The site's own product photos also exist as lighter WebP files.
+  return /^\/products\/[\w-]+\.(jpe?g|png)$/i.test(local)
+    ? local.replace(/\.(jpe?g|png)$/i, ".webp")
+    : local;
 }
 
 export const FREE_SHIPPING_THRESHOLD = 60;
@@ -84,4 +95,9 @@ export function formatDate(value: string): string {
     month: "2-digit",
     year: "numeric",
   });
+}
+
+/** Link to a product page, using its readable slug when it has one. */
+export function productPath(product: { id: string; slug?: string | null }): string {
+  return `/product/${product.slug || product.id}`;
 }

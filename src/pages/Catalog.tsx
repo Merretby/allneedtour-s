@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
+import ProductGridSkeleton from "@/components/ProductGridSkeleton";
 import PriceFilter from "@/components/PriceFilter";
 import { Button } from "@/components/ui/button";
 import { useProducts } from "@/lib/api/hooks";
@@ -11,12 +12,16 @@ import { ApiError } from "@/lib/api/client";
 
 const Catalog = () => {
   const [page, setPage] = useState(1);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [page]);
   const [priceRange, setPriceRange] = useState<[number, number] | null>(null);
   const productsQuery = useProducts({
     page,
-    limit: 100,
+    limit: 24,
     minPrice: priceRange?.[0],
     maxPrice: priceRange?.[1],
+    withPriceRange: true,
   });
   const { data, isLoading, isError } = productsQuery;
   const products = data?.data ?? [];
@@ -43,14 +48,12 @@ const Catalog = () => {
           <h1 className="text-3xl font-heading font-bold">Tous les produits</h1>
           {pagination && (
             <p className="mt-2 text-sm text-muted-foreground">
-              {pagination.total} produits disponibles
+              {pagination.total.toLocaleString("fr-FR")} produits disponibles
             </p>
           )}
         </div>
 
-        {isLoading && (
-          <p className="py-16 text-center text-muted-foreground">Chargement…</p>
-        )}
+        {isLoading && <ProductGridSkeleton />}
 
         {isError && (
           <p className="py-16 text-center text-destructive">

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,19 +9,24 @@ import NotificationListener from "@/components/NotificationListener";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AdminRoute from "@/components/AdminRoute";
 import Index from "./pages/Index";
-import Auth from "./pages/Auth";
-import ProductDetail from "./pages/ProductDetail";
-import Cart from "./pages/Cart";
-import Category from "./pages/Category";
-import Orders from "./pages/Orders";
-import Favorites from "./pages/Favorites";
-import Profile from "./pages/Profile";
-import Contact from "./pages/Contact";
-import Search from "./pages/Search";
-import Catalog from "./pages/Catalog";
-import BlackFriday from "./pages/BlackFriday";
-import Admin from "./pages/Admin";
-import NotFound from "./pages/NotFound";
+import ScrollToTop from "@/components/ScrollToTop";
+import { persistShopCache, restoreShopCache } from "@/lib/query-persistence";
+
+// Each page is downloaded only when it is opened (the home page stays in the main bundle).
+const Auth = lazy(() => import("./pages/Auth"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const Cart = lazy(() => import("./pages/Cart"));
+const Category = lazy(() => import("./pages/Category"));
+const Orders = lazy(() => import("./pages/Orders"));
+const Favorites = lazy(() => import("./pages/Favorites"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Search = lazy(() => import("./pages/Search"));
+const Catalog = lazy(() => import("./pages/Catalog"));
+const BlackFriday = lazy(() => import("./pages/BlackFriday"));
+const Admin = lazy(() => import("./pages/Admin"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const History = lazy(() => import("./pages/History"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,6 +38,10 @@ const queryClient = new QueryClient({
   },
 });
 
+// Show the home page's products instantly on refresh, then refresh them.
+restoreShopCache(queryClient);
+persistShopCache(queryClient);
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -40,6 +50,8 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <ScrollToTop />
+          <Suspense fallback={<div className="min-h-screen bg-background" />}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
@@ -76,6 +88,7 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+            <Route path="/history" element={<History />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/search" element={<Search />} />
             <Route path="/products" element={<Catalog />} />
@@ -92,6 +105,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </TooltipProvider>
     </AuthProvider>

@@ -3,9 +3,9 @@ import { ShoppingCart, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import type { Product } from "@/lib/api/types";
-import { useAddToCart, useFavorites, useToggleFavorite } from "@/lib/api/hooks";
+import { useAddToCart, useFavorites, useSeedProduct, useToggleFavorite } from "@/lib/api/hooks";
 import { useAuth } from "@/context/AuthContext";
-import { formatPrice, resolveImageUrl, toNumber } from "@/lib/format";
+import { formatPrice, productPath, resolveImageUrl, toNumber } from "@/lib/format";
 import { ApiError } from "@/lib/api/client";
 
 interface ProductCardProps {
@@ -17,6 +17,7 @@ const ProductCard = ({ product, promoLabel = "Promo" }: ProductCardProps) => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const addToCart = useAddToCart();
+  const seedProduct = useSeedProduct();
   const toggleFavorite = useToggleFavorite();
   const { data: favorites } = useFavorites();
 
@@ -62,12 +63,15 @@ const ProductCard = ({ product, promoLabel = "Promo" }: ProductCardProps) => {
 
   return (
     <div
-      onClick={() => navigate(`/product/${product.id}`)}
+      onClick={() => {
+        seedProduct(product);
+        navigate(productPath(product));
+      }}
       className="group bg-card rounded-xl overflow-hidden shadow-sm hover-lift border border-border cursor-pointer max-md:flex max-md:h-full max-md:flex-col"
     >
       <div className="relative aspect-square overflow-hidden bg-secondary">
         <img
-          src={resolveImageUrl(product.image_url)}
+          src={resolveImageUrl(product.image_url, 400)}
           alt={product.name}
           loading="lazy"
           onError={(event) => {
@@ -92,7 +96,7 @@ const ProductCard = ({ product, promoLabel = "Promo" }: ProductCardProps) => {
         )}
       </div>
       <div className="p-3 space-y-2 max-md:flex max-md:flex-1 max-md:flex-col md:p-4 md:space-y-3">
-        <h3 className="font-medium text-sm text-foreground line-clamp-2 min-h-[2.5rem]">
+        <h3 className="font-sans font-medium text-sm text-foreground line-clamp-2 min-h-[2.5rem]">
           {product.name}
         </h3>
         <div className="flex items-center gap-2 max-md:flex-1 max-md:flex-wrap max-md:content-start max-md:gap-x-2 max-md:gap-y-0">

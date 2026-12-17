@@ -6,7 +6,12 @@ import { ProductsRepository } from './products.repository.js';
 import { CampaignsRepository } from '../campaigns/campaigns.repository.js';
 import { authenticate, optionalAuthenticate } from '../../common/middlewares/auth.js';
 import { validate } from '../../common/middlewares/validate.js';
-import { createProductSchema, updateProductSchema } from './products.schema.js';
+import {
+  categoryAvailabilitySchema,
+  createProductSchema,
+  setRecommendedSchema,
+  updateProductSchema,
+} from './products.schema.js';
 
 export async function productsRouter(fastify: FastifyInstance): Promise<void> {
   const repository = new ProductsRepository();
@@ -43,6 +48,24 @@ export async function productsRouter(fastify: FastifyInstance): Promise<void> {
       },
     },
     controller.getStoredImage.bind(controller) as unknown as RouteHandlerMethod
+  );
+
+  fastify.post(
+    '/category-availability',
+    { config: { rateLimit: false }, preHandler: [validate(categoryAvailabilitySchema)] },
+    controller.getCategoryAvailability.bind(controller) as unknown as RouteHandlerMethod
+  );
+
+  fastify.get(
+    '/recommendations',
+    { config: { rateLimit: false } },
+    controller.getRecommended.bind(controller) as unknown as RouteHandlerMethod
+  );
+
+  fastify.put(
+    '/recommendations',
+    { preHandler: [authenticate, validate(setRecommendedSchema)] },
+    controller.setRecommended.bind(controller) as unknown as RouteHandlerMethod
   );
 
   fastify.post(

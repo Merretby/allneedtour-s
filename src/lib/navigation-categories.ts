@@ -1,4 +1,4 @@
-import { useQueries } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { productsApi } from "@/lib/api/endpoints";
 import { categoryFilter } from "@/lib/category-filters";
 import { useManagedCategories, type ManagedCategory } from "@/lib/category-management";
@@ -179,29 +179,46 @@ const DEFAULT_CATEGORIES: ManagedCategory[] = [
 ];
 
 /** Categories shown in the desktop sidebar and the mobile menu. */
+const AVAILABILITY_STORAGE_KEY = "navigation-category-availability";
+
+function readStoredAvailability(): Record<string, boolean> | undefined {
+  try {
+    const raw = window.localStorage.getItem(AVAILABILITY_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, boolean>) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function useVisibleCategories(): ManagedCategory[] {
   const { categories: managedCategories } = useManagedCategories(DEFAULT_CATEGORIES);
-  const categoryAvailability = useQueries({
-    queries: managedCategories.map((category) => {
-      const filters = categoryFilter[category.slug];
-      return {
-        queryKey: ["navigation-category", category.slug, filters],
-        queryFn: () => productsApi.list({ category: filters?.join(","), limit: 1 }),
-        enabled: Boolean(filters),
-        staleTime: 60_000,
-      };
-    }),
-  });
-  return managedCategories.filter((category, index) => {
+  const groups: Record<string, string[]> = {};
+  for (const category of managedCategories) {
     const filters = categoryFilter[category.slug];
-    const query = categoryAvailability[index];
+    if (filters && filters.length > 0) groups[category.slug] = filters;
+  }
 
-    return (
-      !filters ||
-      (filters.length > 0 &&
-        (query.isPending ||
-          query.isError ||
-          (query.data?.pagination.total ?? 0) > 0))
-    );
+  // One request for every category (instead of one each), reused for 10 minutes
+  // and remembered between visits so the menu shows up straight away.
+  const { data: availability } = useQuery({
+    queryKey: ["navigation-category-availability", groups],
+    queryFn: async () => {
+      const result = await productsApi.categoryAvailability(groups);
+      try {
+        window.localStorage.setItem(AVAILABILITY_STORAGE_KEY, JSON.stringify(result));
+      } catch {
+        // Storage full or disabled: the menu still works, just without the shortcut.
+      }
+      return result;
+    },
+    placeholderData: readStoredAvailability,
+    staleTime: 10 * 60_000,
+  });
+
+  return managedCategories.filter((category) => {
+    const filters = categoryFilter[category.slug];
+    if (!filters) return true;
+    if (filters.length === 0) return false;
+    return availability?.[category.slug] ?? true;
   });
 }

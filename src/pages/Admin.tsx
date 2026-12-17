@@ -1,4 +1,4 @@
-import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
   Boxes,
@@ -10,12 +10,15 @@ import {
   Trash2,
   Users,
   X,
+  Plus,
+  Search,
 } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import Header from "@/components/Header";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import BlackFridayPanel from "@/components/admin/BlackFridayPanel";
+import RecommendationsPanel from "@/components/admin/RecommendationsPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,6 +49,7 @@ import {
 } from "@/lib/category-management";
 import {
   useAdminProducts,
+  useProducts,
   useAdminUsers,
   useAllOrders,
   useCreateProduct,
@@ -143,15 +147,30 @@ const Admin = () => {
   const deleteUser = useDeleteUser();
 
   const [productPage, setProductPage] = useState(1);
-  const productsQuery = useAdminProducts(productPage);
+  const productFormRef = useRef<HTMLDivElement>(null);
+  const [productSearchInput, setProductSearchInput] = useState("");
+  const [productSearch, setProductSearch] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setProductSearch(productSearchInput.trim());
+      setProductPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [productSearchInput]);
   const orders = ordersQuery.data?.data ?? [];
+  const [tab, setTab] = useState("orders");
+  // The full product list is only loaded once the Produits tab is opened;
+  // the stat card only needs the total, which a one-product request gives.
+  const productsQuery = useAdminProducts(productPage, productSearch, {
+    enabled: tab === "products",
+  });
+  const productCountQuery = useProducts({ limit: 1 });
   const products = productsQuery.data?.data ?? [];
   const users = usersQuery.data?.data ?? [];
   const productPagination = productsQuery.data?.pagination;
 
   const [statusFilter, setStatusFilter] = useState<"all" | OrderStatus>("all");
   const [clientFilter, setClientFilter] = useState<string | null>(null);
-  const [tab, setTab] = useState("orders");
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [draftStatus, setDraftStatus] = useState<OrderStatus | "">("");
 
@@ -275,7 +294,7 @@ const Admin = () => {
       brand: product.brand ?? "",
       image_url: product.image_url ?? "",
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    productFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const submitProduct = async (event: FormEvent) => {
@@ -404,7 +423,7 @@ const Admin = () => {
               <ShoppingCart className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-bold">{orders.length}</p>
+              <p className="text-2xl font-bold">{ordersQuery.isLoading ? "—" : orders.length}</p>
             </CardContent>
           </Card>
           <Card>
@@ -415,7 +434,7 @@ const Admin = () => {
               <Package className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-bold">{formatPrice(revenue)}</p>
+              <p className="text-2xl font-bold">{ordersQuery.isLoading ? "—" : formatPrice(revenue)}</p>
             </CardContent>
           </Card>
           <Card>
@@ -426,7 +445,7 @@ const Admin = () => {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-bold">{users.length}</p>
+              <p className="text-2xl font-bold">{usersQuery.isLoading ? "—" : users.length}</p>
             </CardContent>
           </Card>
           <Card>
@@ -437,7 +456,11 @@ const Admin = () => {
               <Boxes className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-bold">{productPagination?.total ?? 0}</p>
+              <p className="text-2xl font-bold">
+                {productCountQuery.data
+                  ? productCountQuery.data.pagination.total.toLocaleString("fr-FR")
+                  : "—"}
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -446,6 +469,7 @@ const Admin = () => {
           <TabsList className="max-md:flex max-md:w-full max-md:justify-start max-md:overflow-x-auto">
             <TabsTrigger value="orders">Commandes</TabsTrigger>
             <TabsTrigger value="products">Produits</TabsTrigger>
+            <TabsTrigger value="recommendations">Recommandations</TabsTrigger>
             <TabsTrigger value="black-friday">Black Friday</TabsTrigger>
             <TabsTrigger value="clients">Clients</TabsTrigger>
           </TabsList>
@@ -596,7 +620,7 @@ const Admin = () => {
                           className="flex items-center gap-4 border-b border-border pb-3 last:border-b-0 last:pb-0"
                         >
                           <img
-                            src={resolveImageUrl(item.product?.image_url)}
+                            src={resolveImageUrl(item.product?.image_url, 200)}
                             alt={item.product?.name ?? "Produit"}
                             className="w-14 h-14 rounded-lg object-cover"
                           />
@@ -627,56 +651,166 @@ const Admin = () => {
 
           {/* ------------------------------- Produits ------------------------------ */}
           <TabsContent value="products" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Catégories du catalogue</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <Input
-                    value={newCategory}
-                    onChange={(event) => setNewCategory(event.target.value)}
-                    placeholder="Santé & Bien-être/Dermatologie"
-                    aria-label="Nouvelle catégorie ou sous-catégorie"
-                  />
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      if (!newCategory.trim()) return;
-                      addCategory(newCategory);
-                      setNewCategory("");
-                    }}
-                  >
-                    Ajouter catégorie
-                  </Button>
-                </div>
-                <p className="text-sm text-muted-foreground">
-                  Utilisez <code>Catégorie/Sous-catégorie</code> pour créer une
-                  sous-catégorie. Les changements sont immédiatement visibles
-                  dans la navigation.
-                </p>
-                <div className="max-h-72 space-y-2 overflow-y-auto rounded-md border p-3">
-                  {categories.map((category) => (
-                    <div
-                      key={category}
-                      className="flex items-center justify-between gap-3 text-sm"
-                    >
-                      <span>{category}</span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive"
-                        onClick={() => removeCategory(category)}
-                      >
-                        Supprimer
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative w-full max-w-md">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="search"
+                  value={productSearchInput}
+                  onChange={(event) => setProductSearchInput(event.target.value)}
+                  placeholder="Rechercher un produit par nom ou marque…"
+                  aria-label="Rechercher un produit"
+                  className="pl-9"
+                />
+              </div>
+              <Button
+                type="button"
+                onClick={() => {
+                  resetForm();
+                  productFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                <Plus className="h-4 w-4" />
+                Ajouter un produit
+              </Button>
+            </div>
+
+            <div className="rounded-lg border bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Produit</TableHead>
+                    <TableHead>Catégorie</TableHead>
+                    <TableHead>Prix</TableHead>
+                    <TableHead>Stock</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {productsQuery.isLoading ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center text-muted-foreground">
+                        Chargement…
+                      </TableCell>
+                    </TableRow>
+                  ) : productsQuery.isError ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center text-destructive">
+                        Impossible de charger les produits :{" "}
+                        {errorMessage(productsQuery.error)}
+                      </TableCell>
+                    </TableRow>
+                  ) : products.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center text-muted-foreground">
+                        Aucun produit.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    products.map((product) => {
+                      const promo = discountPercent(
+                        product.price,
+                        product.compare_at_price
+                      );
+                      return (
+                        <TableRow key={product.id}>
+                          <TableCell>
+                            <div className="flex items-center gap-3">
+                              <img
+                                src={resolveImageUrl(product.image_url, 200)}
+                                alt={product.name}
+                                onError={(event) => {
+                                  event.currentTarget.onerror = null;
+                                  event.currentTarget.src = "/placeholder.svg";
+                                }}
+                                className="w-10 h-10 rounded object-cover"
+                              />
+                              <span className="font-medium">{product.name}</span>
+                            </div>
+                          </TableCell>
+                          <TableCell>{product.category}</TableCell>
+                          <TableCell>
+                            <div className="flex flex-col gap-1">
+                              <div className="flex items-center gap-2">
+                                <span className="whitespace-nowrap font-medium">
+                                  {formatPrice(product.price)}
+                                </span>
+                                {promo !== null && (
+                                  <Badge className="bg-destructive text-destructive-foreground hover:bg-destructive">
+                                    Promo -{promo} %
+                                  </Badge>
+                                )}
+                              </div>
+                              {promo !== null && (
+                                <span className="text-xs text-muted-foreground line-through">
+                                  {formatPrice(product.compare_at_price)}
+                                </span>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            {product.stock <= 0 ? (
+                              <Badge variant="outline" className="border-destructive/40 text-destructive">
+                                Rupture
+                              </Badge>
+                            ) : product.stock < 5 ? (
+                              <span className="font-medium text-amber-600">{product.stock}</span>
+                            ) : (
+                              product.stock
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex justify-end gap-2">
+                              <Button
+                                size="icon"
+                                variant="outline"
+                                onClick={() => startEdit(product)}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                size="icon"
+                                variant="outline"
+                                onClick={() => removeProduct(product)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+            {productPagination && productPagination.totalPages > 1 && (
+              <div className="flex items-center justify-center gap-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={productPage === 1 || productsQuery.isFetching}
+                  onClick={() => setProductPage((page) => page - 1)}
+                >
+                  Précédent
+                </Button>
+                <span className="text-sm text-muted-foreground">
+                  Page {productPagination.page} sur {productPagination.totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={
+                    productPage === productPagination.totalPages ||
+                    productsQuery.isFetching
+                  }
+                  onClick={() => setProductPage((page) => page + 1)}
+                >
+                  Suivant
+                </Button>
+              </div>
+            )}
+            <Card ref={productFormRef} className="scroll-mt-40">
               <CardHeader>
                 <CardTitle>
                   {editingId ? "Modifier le produit" : "Ajouter un produit"}
@@ -763,7 +897,7 @@ const Admin = () => {
                       <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
                         {imagePreview ? (
                           <img
-                            src={resolveImageUrl(imagePreview)}
+                            src={resolveImageUrl(imagePreview, 400)}
                             alt="Aperçu du produit"
                             className="h-full w-full object-cover"
                           />
@@ -874,135 +1008,66 @@ const Admin = () => {
                 </form>
               </CardContent>
             </Card>
-
-            <div className="rounded-lg border bg-card">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Produit</TableHead>
-                    <TableHead>Catégorie</TableHead>
-                    <TableHead>Prix</TableHead>
-                    <TableHead>Stock</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {productsQuery.isLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-center text-muted-foreground">
-                        Chargement…
-                      </TableCell>
-                    </TableRow>
-                  ) : productsQuery.isError ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-center text-destructive">
-                        Impossible de charger les produits :{" "}
-                        {errorMessage(productsQuery.error)}
-                      </TableCell>
-                    </TableRow>
-                  ) : products.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-center text-muted-foreground">
-                        Aucun produit.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    products.map((product) => {
-                      const promo = discountPercent(
-                        product.price,
-                        product.compare_at_price
-                      );
-                      return (
-                        <TableRow key={product.id}>
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <img
-                                src={resolveImageUrl(product.image_url)}
-                                alt={product.name}
-                                onError={(event) => {
-                                  event.currentTarget.onerror = null;
-                                  event.currentTarget.src = "/placeholder.svg";
-                                }}
-                                className="w-10 h-10 rounded object-cover"
-                              />
-                              <span className="font-medium">{product.name}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell>{product.category}</TableCell>
-                          <TableCell>
-                            <div className="flex flex-col gap-1">
-                              <div className="flex items-center gap-2">
-                                <span className="font-medium">
-                                  {formatPrice(product.price)}
-                                </span>
-                                {promo !== null && (
-                                  <Badge className="bg-destructive text-destructive-foreground hover:bg-destructive">
-                                    Promo -{promo} %
-                                  </Badge>
-                                )}
-                              </div>
-                              {promo !== null && (
-                                <span className="text-xs text-muted-foreground line-through">
-                                  {formatPrice(product.compare_at_price)}
-                                </span>
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell>{product.stock}</TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex justify-end gap-2">
-                              <Button
-                                size="icon"
-                                variant="outline"
-                                onClick={() => startEdit(product)}
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                size="icon"
-                                variant="outline"
-                                onClick={() => removeProduct(product)}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-            {productPagination && productPagination.totalPages > 1 && (
-              <div className="flex items-center justify-center gap-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={productPage === 1 || productsQuery.isFetching}
-                  onClick={() => setProductPage((page) => page - 1)}
-                >
-                  Précédent
-                </Button>
-                <span className="text-sm text-muted-foreground">
-                  Page {productPagination.page} sur {productPagination.totalPages}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={
-                    productPage === productPagination.totalPages ||
-                    productsQuery.isFetching
-                  }
-                  onClick={() => setProductPage((page) => page + 1)}
-                >
-                  Suivant
-                </Button>
-              </div>
-            )}
+            <Card>
+              <CardHeader>
+                <CardTitle>Catégories du catalogue</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Input
+                    value={newCategory}
+                    onChange={(event) => setNewCategory(event.target.value)}
+                    placeholder="Santé & Bien-être/Dermatologie"
+                    aria-label="Nouvelle catégorie ou sous-catégorie"
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      if (!newCategory.trim()) return;
+                      addCategory(newCategory);
+                      setNewCategory("");
+                    }}
+                  >
+                    Ajouter catégorie
+                  </Button>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Utilisez <code>Catégorie/Sous-catégorie</code> pour créer une
+                  sous-catégorie. Les changements sont immédiatement visibles
+                  dans la navigation.
+                </p>
+                <div className="max-h-72 space-y-2 overflow-y-auto rounded-md border p-3">
+                  {categories.map((category) => (
+                    <div
+                      key={category}
+                      className="flex items-center justify-between gap-3 text-sm"
+                    >
+                      <span>{category}</span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive"
+                        onClick={() => {
+                          if (window.confirm(`Supprimer la catégorie « ${category} » de la navigation ?`)) {
+                            removeCategory(category);
+                          }
+                        }}
+                      >
+                        Supprimer
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* ----------------------------- Black Friday ---------------------------- */}
+          <TabsContent value="recommendations">
+            <RecommendationsPanel />
+          </TabsContent>
+
           <TabsContent value="black-friday" className="space-y-6">
             <BlackFridayPanel />
           </TabsContent>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { User, Mail, Phone, Edit2, Package, Heart } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { User, Mail, Phone, Edit2, Package, Heart, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import TopBar from "@/components/TopBar";
@@ -12,6 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useFavorites, useOrders, useUpdateProfile } from "@/lib/api/hooks";
 import { formatPrice, toNumber } from "@/lib/format";
 import { ApiError } from "@/lib/api/client";
+import { authApi } from "@/lib/api/endpoints";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -30,6 +31,46 @@ const Profile = () => {
     setEmail(user?.email ?? "");
     setPhone(user?.phone ?? "");
   }, [user]);
+
+  const location = useLocation();
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
+
+  // "Sécurité du compte" in the account menu links to /profile#securite.
+  useEffect(() => {
+    if (location.hash !== "#securite") return;
+    const timer = setTimeout(() => {
+      document.getElementById("securite")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("current-password")?.focus({ preventScroll: true });
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [location.hash, location.key]);
+
+  const handleChangePassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (newPassword.length < 8) {
+      toast.error("Le nouveau mot de passe doit contenir au moins 8 caractères");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("Les deux nouveaux mots de passe ne correspondent pas");
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      await authApi.changePassword({ currentPassword, newPassword });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.success("Mot de passe modifié");
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : "Impossible de modifier le mot de passe");
+    } finally {
+      setSavingPassword(false);
+    }
+  };
 
   const orderCount = orders?.data.length ?? 0;
   const totalSpent = (orders?.data ?? []).reduce((sum, order) => sum + toNumber(order.total), 0);
@@ -167,6 +208,65 @@ const Profile = () => {
                 )}
               </div>
             </div>
+
+            {/* Security */}
+            <form
+              id="securite"
+              onSubmit={handleChangePassword}
+              className="mt-6 scroll-mt-40 rounded-xl border border-border bg-card p-6 shadow-sm"
+            >
+              <div className="mb-6 flex items-center gap-2">
+                <Shield className="h-5 w-5 text-primary" />
+                <h2 className="text-2xl font-bold">Sécurité du compte</h2>
+              </div>
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2">
+                  <label htmlFor="current-password" className="text-sm font-medium text-muted-foreground">
+                    Mot de passe actuel
+                  </label>
+                  <Input
+                    id="current-password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="new-password" className="text-sm font-medium text-muted-foreground">
+                    Nouveau mot de passe
+                  </label>
+                  <Input
+                    id="new-password"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="confirm-password" className="text-sm font-medium text-muted-foreground">
+                    Confirmer le mot de passe
+                  </label>
+                  <Input
+                    id="confirm-password"
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">Au moins 8 caractères.</p>
+              <Button type="submit" className="mt-4" disabled={savingPassword}>
+                {savingPassword ? "Modification..." : "Modifier le mot de passe"}
+              </Button>
+            </form>
 
             {/* Statistics */}
             <div className="grid md:grid-cols-3 gap-4 mt-6">

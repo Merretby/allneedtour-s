@@ -4,6 +4,7 @@ import { CreateProductInput, UpdateProductInput } from './products.repository.js
 import { sendSuccess, sendCreated, sendNoContent } from '../../common/utils/http.js';
 import { AppError } from '../../common/errors/AppError.js';
 import { downloadProductImage } from './products.storage.js';
+import { getCachedImage, parseImageWidth, setCachedImage, toWebp } from './products.images.js';
 
 export class ProductsController {
   constructor(private service: ProductsService) {}
@@ -32,6 +33,25 @@ export class ProductsController {
     sendSuccess(reply, product);
   }
 
+  async getCategoryAvailability(
+    request: FastifyRequest<{ Body: { groups: Record<string, string[]> } }>,
+    reply: FastifyReply
+  ): Promise<void> {
+    sendSuccess(reply, await this.service.getCategoryAvailability(request.body.groups));
+  }
+
+  async getRecommended(_request: FastifyRequest, reply: FastifyReply): Promise<void> {
+    sendSuccess(reply, await this.service.getRecommended());
+  }
+
+  async setRecommended(
+    request: FastifyRequest<{ Body: { productIds: string[] } }>,
+    reply: FastifyReply
+  ): Promise<void> {
+    this.assertAdmin(request);
+    sendSuccess(reply, await this.service.setRecommended(request.body.productIds));
+  }
+
   async getProducts(
     request: FastifyRequest<{
       Querystring: {
@@ -42,6 +62,7 @@ export class ProductsController {
         minPrice?: string;
         maxPrice?: string;
         pricing?: string;
+        withPriceRange?: string;
       };
     }>,
     reply: FastifyReply
@@ -56,12 +77,13 @@ export class ProductsController {
       minPrice: request.query.minPrice ? Number(request.query.minPrice) : undefined,
       maxPrice: request.query.maxPrice ? Number(request.query.maxPrice) : undefined,
       basePricing: this.wantsBasePricing(request),
+      withPriceRange: request.query.withPriceRange === 'true',
     });
     sendSuccess(reply, result);
   }
 
   async proxyImage(
-    request: FastifyRequest<{ Querystring: { url?: string } }>,
+    request: FastifyRequest<{ Querystring: { url?: string; w?: string } }>,
     reply: FastifyReply
   ): Promise<void> {
     const rawUrl = request.query.url;
@@ -83,6 +105,14 @@ export class ProductsController {
       )
     ) {
       throw AppError.badRequest('Image host is not allowed');
+    }
+
+    const width = parseImageWidth(request.query.w);
+    const cacheKey = `remote|${imageUrl.href}|${width}`;
+    const cached = getCachedImage(cacheKey);
+    if (cached) {
+      this.sendImage(reply, cached, 'public, max-age=604800, stale-while-revalidate=86400');
+      return;
     }
 
     const response = await fetch(imageUrl, {
@@ -107,14 +137,21 @@ export class ProductsController {
       throw AppError.badRequest('Product image is too large');
     }
 
-    reply
-      .header('Cache-Control', 'public, max-age=86400')
-      .type(contentType)
-      .send(image);
+    const optimized = await toWebp(image, contentType, width);
+    setCachedImage(cacheKey, optimized);
+    this.sendImage(reply, optimized, 'public, max-age=604800, stale-while-revalidate=86400');
+  }
+
+  private sendImage(
+    reply: FastifyReply,
+    image: { buffer: Buffer; contentType: string },
+    cacheControl: string
+  ): void {
+    reply.header('Cache-Control', cacheControl).type(image.contentType).send(image.buffer);
   }
 
   async getStoredImage(
-    request: FastifyRequest<{ Querystring: { path?: string } }>,
+    request: FastifyRequest<{ Querystring: { path?: string; w?: string } }>,
     reply: FastifyReply
   ): Promise<void> {
     const path = request.query.path;
@@ -122,11 +159,18 @@ export class ProductsController {
       throw AppError.badRequest('Image path is required');
     }
 
+    const width = parseImageWidth(request.query.w);
+    const cacheKey = `stored|${path}|${width}`;
+    const cached = getCachedImage(cacheKey);
+    if (cached) {
+      this.sendImage(reply, cached, 'public, max-age=31536000, immutable');
+      return;
+    }
+
     const image = await downloadProductImage(path);
-    reply
-      .header('Cache-Control', 'public, max-age=31536000, immutable')
-      .type(image.contentType)
-      .send(image.buffer);
+    const optimized = await toWebp(image.buffer, image.contentType, width);
+    setCachedImage(cacheKey, optimized);
+    this.sendImage(reply, optimized, 'public, max-age=31536000, immutable');
   }
 
   async uploadImage(

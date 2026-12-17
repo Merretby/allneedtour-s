@@ -7,7 +7,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { toast } from "sonner";
 import { useAddToCart, useFavorites, useToggleFavorite } from "@/lib/api/hooks";
-import { formatPrice, resolveImageUrl, toNumber } from "@/lib/format";
+import { formatPrice, productPath, resolveImageUrl, toNumber } from "@/lib/format";
 import { ApiError } from "@/lib/api/client";
 
 const Favorites = () => {
@@ -98,10 +98,10 @@ const Favorites = () => {
                     >
                       <div
                         className="relative aspect-square overflow-hidden cursor-pointer"
-                        onClick={() => navigate(`/product/${product.id}`)}
+                        onClick={() => navigate(productPath(product))}
                       >
                         <img
-                          src={resolveImageUrl(product.image_url)}
+                          src={resolveImageUrl(product.image_url, 400)}
                           alt={product.name}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />

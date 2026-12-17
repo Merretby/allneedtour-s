@@ -115,7 +115,7 @@ const Cart = () => {
                       className="bg-card rounded-xl p-4 md:p-6 flex flex-col md:flex-row gap-4 border border-border shadow-sm hover:shadow-md transition-shadow"
                     >
                       <img
-                        src={resolveImageUrl(item.product.image_url)}
+                        src={resolveImageUrl(item.product.image_url, 200)}
                         alt={item.product.name}
                         className="w-full md:w-32 h-32 object-contain md:object-cover rounded-lg"
                       />
