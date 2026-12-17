@@ -66,14 +66,4 @@ export class FavoritesRepository {
     const { error } = await supabase.from('favorites').delete().eq('id', id);
     if (error) throw error;
   }
-
-  async removeByUserAndProduct(userId: string, productId: string): Promise<void> {
-    const { error } = await supabase
-      .from('favorites')
-      .delete()
-      .eq('user_id', userId)
-      .eq('product_id', productId);
-
-    if (error) throw error;
-  }
 }

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import TopBar from "@/components/TopBar";
 import Header from "@/components/Header";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import ProductGridSkeleton from "@/components/ProductGridSkeleton";
-import PriceFilter from "@/components/PriceFilter";
+import ProductFilters, { type ProductSortOption } from "@/components/ProductFilters";
 import { Button } from "@/components/ui/button";
 import { useProducts } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/client";
@@ -16,14 +17,26 @@ const Catalog = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [page]);
   const [priceRange, setPriceRange] = useState<[number, number] | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get("q")?.trim() ?? "";
+  const setSearch = (next: string) =>
+    setSearchParams(next ? { q: next } : {}, { replace: true });
+  const [sort, setSort] = useState<ProductSortOption>("default");
+  // The header's search button opens this page with the cursor in the search box.
+  const location = useLocation();
+  const focusSearch = Boolean((location.state as { focusSearch?: boolean } | null)?.focusSearch);
   const productsQuery = useProducts({
+    search: search || undefined,
+    sort: sort === "default" ? undefined : sort,
     page,
     limit: 24,
     minPrice: priceRange?.[0],
     maxPrice: priceRange?.[1],
     withPriceRange: true,
-  });
+  }, { keepPrevious: true });
   const { data, isLoading, isError } = productsQuery;
+  // True while new results load behind the current ones (page or price change).
+  const isUpdating = productsQuery.isPlaceholderData;
   const products = data?.data ?? [];
   const pagination = data?.pagination;
   const errorMessage =
@@ -31,6 +44,12 @@ const Catalog = () => {
       ? productsQuery.error.message
       : "Vérifiez que l'API est démarrée.";
   const bounds = data?.priceRange;
+
+  const isPriceFiltered = Boolean(
+    bounds &&
+      priceRange &&
+      (priceRange[0] > Math.floor(bounds.min) || priceRange[1] < Math.ceil(bounds.max))
+  );
 
   useEffect(() => {
     if (!bounds) return;
@@ -45,10 +64,13 @@ const Catalog = () => {
 
       <main className="container mx-auto min-w-0 px-4 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-heading font-bold">Tous les produits</h1>
+          <h1 className="text-3xl font-heading font-bold">
+            {search ? `Résultats pour « ${search} »` : "Tous les produits"}
+          </h1>
           {pagination && (
             <p className="mt-2 text-sm text-muted-foreground">
-              {pagination.total.toLocaleString("fr-FR")} produits disponibles
+              {pagination.total.toLocaleString("fr-FR")}{" "}
+              {pagination.total > 1 ? "produits disponibles" : "produit disponible"}
             </p>
           )}
         </div>
@@ -61,30 +83,55 @@ const Catalog = () => {
           </p>
         )}
 
-        {!isLoading && !isError && products.length === 0 && (
-          <p className="py-16 text-center text-muted-foreground">
-            Aucun produit disponible.
-          </p>
-        )}
+        <ProductFilters
+          search={search}
+          onSearchChange={(next) => {
+            setSearch(next);
+            setPriceRange(null);
+            setPage(1);
+          }}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(next);
+            setPage(1);
+          }}
+          autoFocusSearch={focusSearch}
+          price={
+            bounds
+              ? {
+                  min: Math.floor(bounds.min),
+                  max: Math.ceil(bounds.max),
+                  value: priceRange ?? [Math.floor(bounds.min), Math.ceil(bounds.max)],
+                  onChange: (nextRange) => {
+                    setPriceRange(nextRange);
+                    setPage(1);
+                  },
+                }
+              : undefined
+          }
+        />
 
         {!isLoading && !isError && products.length > 0 && (
-          <PriceFilter
-            min={Math.floor(bounds?.min ?? 0)}
-            max={Math.ceil(bounds?.max ?? 0)}
-            value={priceRange ?? [Math.floor(bounds?.min ?? 0), Math.ceil(bounds?.max ?? 0)]}
-            onChange={(nextRange) => {
-              setPriceRange(nextRange);
-              setPage(1);
-            }}
-          />
-        )}
-
-        {!isLoading && !isError && products.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+          <div
+            aria-busy={isUpdating}
+            className={`grid grid-cols-2 gap-3 transition-opacity sm:gap-6 lg:grid-cols-4 ${
+              isUpdating ? "pointer-events-none opacity-50" : ""
+            }`}
+          >
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
+        )}
+
+        {!isLoading && !isError && products.length === 0 && (
+          <p className="py-16 text-center text-muted-foreground">
+            {isPriceFiltered
+              ? "Aucun produit dans cette fourchette de prix."
+              : search
+                ? `Aucun produit ne correspond à « ${search} ».`
+                : "Aucun produit disponible."}
+          </p>
         )}
 
         {pagination && pagination.totalPages > 1 && (

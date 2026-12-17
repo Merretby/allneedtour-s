@@ -37,6 +37,18 @@ export interface UpdateProductInput {
   compare_at_price?: number | null;
 }
 
+/** Letters, digits, spaces and a few safe signs only: the term is inserted into a PostgREST filter. */
+function sanitizeSearch(search: string): string {
+  return search
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{N}\s'&+-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 100);
+}
+
+export type ProductSort = 'price_asc' | 'price_desc';
+
 export class ProductsRepository {
   async findById(id: string): Promise<Product | null> {
     const { data, error } = await supabase
@@ -114,7 +126,8 @@ export class ProductsRepository {
     category?: string,
     search?: string,
     minPrice?: number,
-    maxPrice?: number
+    maxPrice?: number,
+    sort?: ProductSort
   ): Promise<{ products: Product[]; total: number }> {
     let query = supabase.from('products').select('*', { count: 'exact' });
 
@@ -124,11 +137,17 @@ export class ProductsRepository {
       else if (categories.length > 1) query = query.in('category', categories);
     }
     if (search) {
-      const term = search.replace(/[%_,]/g, ' ').trim();
+      const term = sanitizeSearch(search);
       if (term) query = query.or(`name.ilike.%${term}%,brand.ilike.%${term}%,category.ilike.%${term}%`);
     }
     if (minPrice !== undefined) query = query.gte('price', minPrice);
     if (maxPrice !== undefined) query = query.lte('price', maxPrice);
+    if (sort === 'price_asc' || sort === 'price_desc') {
+      // The id makes the order stable, so no product repeats across pages.
+      query = query
+        .order('price', { ascending: sort === 'price_asc' })
+        .order('id', { ascending: true });
+    }
 
     const { data: products, count, error } = await query.range(offset, offset + limit - 1);
 
@@ -156,7 +175,7 @@ export class ProductsRepository {
         else if (categories.length > 1) query = query.in('category', categories);
       }
       if (search) {
-        const term = search.replace(/[%_,]/g, ' ').trim();
+        const term = sanitizeSearch(search);
         if (term) query = query.or(`name.ilike.%${term}%,brand.ilike.%${term}%,category.ilike.%${term}%`);
       }
       const { data, error } = await query;

@@ -105,7 +105,7 @@ export async function removeSubscription(
   }
 }
 
-export async function getSubscriptions(userId: string): Promise<PushSubscription[]> {
+async function getSubscriptions(userId: string): Promise<PushSubscription[]> {
   await ensureBucket();
 
   const { data: files, error } = await supabase.storage

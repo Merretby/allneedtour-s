@@ -1,4 +1,4 @@
-import { ProductsRepository, Product, CreateProductInput, UpdateProductInput } from './products.repository.js';
+import { ProductsRepository, Product, CreateProductInput, UpdateProductInput, ProductSort } from './products.repository.js';
 import { CampaignsRepository } from '../campaigns/campaigns.repository.js';
 import { applyCampaignPricing } from '../campaigns/campaigns.pricing.js';
 import { AppError } from '../../common/errors/AppError.js';
@@ -39,6 +39,7 @@ export class ProductsService {
       search?: string;
       minPrice?: number;
       maxPrice?: number;
+      sort?: ProductSort;
       basePricing?: boolean;
       /** The min/max price costs two extra queries: only pages with a price filter ask for it. */
       withPriceRange?: boolean;
@@ -52,7 +53,8 @@ export class ProductsService {
       params.category,
       params.search,
       params.minPrice,
-      params.maxPrice
+      params.maxPrice,
+      params.sort
       ),
       params.withPriceRange
         ? this.repository.findPriceBounds(params.category, params.search)

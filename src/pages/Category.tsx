@@ -7,7 +7,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import ProductGridSkeleton from "@/components/ProductGridSkeleton";
-import PriceFilter from "@/components/PriceFilter";
+import ProductFilters, { type ProductSortOption } from "@/components/ProductFilters";
 import { Button } from "@/components/ui/button";
 import { useProducts } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/client";
@@ -126,16 +126,22 @@ const Category = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [page]);
   const [priceRange, setPriceRange] = useState<[number, number] | null>(null);
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<ProductSortOption>("default");
 
   const productsQuery = useProducts({
     category: backendCategory,
+    search: search || undefined,
+    sort: sort === "default" ? undefined : sort,
     page,
     limit: 24,
     minPrice: priceRange?.[0],
     maxPrice: priceRange?.[1],
     withPriceRange: true,
-  });
+  }, { keepPrevious: true });
   const { data, isLoading, isError } = productsQuery;
+  // True while new results load behind the current ones (page or price change).
+  const isUpdating = productsQuery.isPlaceholderData;
   const errorMessage =
     productsQuery.error instanceof ApiError
       ? productsQuery.error.message
@@ -144,10 +150,18 @@ const Category = () => {
   useEffect(() => {
     setPage(1);
     setPriceRange(null);
+    setSearch("");
+    setSort("default");
   }, [slug, backendCategory]);
 
   const products = useMemo(() => data?.data ?? [], [data?.data]);
   const bounds = data?.priceRange;
+
+  const isPriceFiltered = Boolean(
+    bounds &&
+      priceRange &&
+      (priceRange[0] > Math.floor(bounds.min) || priceRange[1] < Math.ceil(bounds.max))
+  );
 
   useEffect(() => {
     if (!bounds) return;
@@ -171,20 +185,41 @@ const Category = () => {
           </p>
         )}
 
-        {!isLoading && !isError && products.length > 0 && (
-          <PriceFilter
-            min={Math.floor(bounds?.min ?? 0)}
-            max={Math.ceil(bounds?.max ?? 0)}
-            value={priceRange ?? [Math.floor(bounds?.min ?? 0), Math.ceil(bounds?.max ?? 0)]}
-            onChange={(nextRange) => {
-              setPriceRange(nextRange);
-              setPage(1);
-            }}
-          />
-        )}
+        <ProductFilters
+          searchPlaceholder={`Rechercher dans ${categoryName}...`}
+          search={search}
+          onSearchChange={(next) => {
+            setSearch(next);
+            setPriceRange(null);
+            setPage(1);
+          }}
+          sort={sort}
+          onSortChange={(next) => {
+            setSort(next);
+            setPage(1);
+          }}
+          price={
+            bounds
+              ? {
+                  min: Math.floor(bounds.min),
+                  max: Math.ceil(bounds.max),
+                  value: priceRange ?? [Math.floor(bounds.min), Math.ceil(bounds.max)],
+                  onChange: (nextRange) => {
+                    setPriceRange(nextRange);
+                    setPage(1);
+                  },
+                }
+              : undefined
+          }
+        />
 
         {!isLoading && !isError && products.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+          <div
+            aria-busy={isUpdating}
+            className={`grid grid-cols-2 gap-3 transition-opacity sm:gap-6 lg:grid-cols-4 ${
+              isUpdating ? "pointer-events-none opacity-50" : ""
+            }`}
+          >
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -194,7 +229,11 @@ const Category = () => {
         {!isLoading && !isError && products.length === 0 && (
           <div className="text-center py-16">
             <p className="text-muted-foreground">
-              Aucun produit dans cette catégorie pour le moment.
+              {isPriceFiltered
+                ? "Aucun produit dans cette fourchette de prix."
+                : search
+                  ? `Aucun produit ne correspond à « ${search} » dans cette catégorie.`
+                  : "Aucun produit dans cette catégorie pour le moment."}
             </p>
           </div>
         )}

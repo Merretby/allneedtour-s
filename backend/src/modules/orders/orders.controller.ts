@@ -2,7 +2,7 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { OrdersService } from './orders.service.js';
 import { Order } from './orders.repository.js';
 import { sendSuccess, sendCreated } from '../../common/utils/http.js';
-import { AppError } from '../../common/errors/AppError.js';
+import { assertAdmin } from '../../common/middlewares/admin.js';
 
 export class OrdersController {
   constructor(private service: OrdersService) {}
@@ -31,9 +31,7 @@ export class OrdersController {
     request: FastifyRequest<{ Querystring: { page?: string; limit?: string } }>,
     reply: FastifyReply
   ): Promise<void> {
-    if (request.user!.role !== 'admin') {
-      throw AppError.forbidden('Admin access required');
-    }
+    await assertAdmin(request);
     const page = request.query.page ? parseInt(request.query.page) : undefined;
     const limit = request.query.limit ? parseInt(request.query.limit) : undefined;
     const result = await this.service.getAllOrders({ page, limit });
@@ -50,9 +48,7 @@ export class OrdersController {
     request: FastifyRequest<{ Params: { id: string }; Body: { status: Order['status'] } }>,
     reply: FastifyReply
   ): Promise<void> {
-    if (request.user!.role !== 'admin') {
-      throw AppError.forbidden('Admin access required');
-    }
+    await assertAdmin(request);
     const order = await this.service.updateOrderStatus(
       request.params.id,
       request.body.status,

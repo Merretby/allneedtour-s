@@ -28,7 +28,14 @@ export class UsersService {
     if (!user) {
       throw AppError.notFound('User not found', ErrorCodes.USER_NOT_FOUND);
     }
-    return this.repository.update(id, data);
+    try {
+      return await this.repository.update(id, data);
+    } catch (error) {
+      if ((error as { code?: string }).code === '23505') {
+        throw AppError.conflict('Cette adresse e-mail est déjà utilisée', ErrorCodes.EMAIL_ALREADY_EXISTS);
+      }
+      throw error;
+    }
   }
 
   async deleteUser(id: string): Promise<void> {

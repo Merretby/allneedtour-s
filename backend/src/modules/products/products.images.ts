@@ -27,7 +27,7 @@ export async function toWebp(
   width: number
 ): Promise<OptimizedImage> {
   try {
-    const buffer = await sharp(input, { animated: false })
+    const buffer = await sharp(input, { animated: false, limitInputPixels: 50_000_000 })
       .rotate()
       .resize({ width, withoutEnlargement: true })
       .webp({ quality: 78, effort: 4 })

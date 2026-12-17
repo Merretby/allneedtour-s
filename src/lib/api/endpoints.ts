@@ -21,6 +21,7 @@ interface ProductListParams {
   search?: string;
   minPrice?: number;
   maxPrice?: number;
+  sort?: "price_asc" | "price_desc";
   pricing?: "base";
   /** Also return the min/max price (costs extra work: only for pages with a price filter). */
   withPriceRange?: boolean;
@@ -170,8 +171,6 @@ export const favoritesApi = {
   toggle: (productId: string) =>
     apiFetch<{ added: boolean }>("/favorites/toggle", { method: "POST", body: { productId } }),
 
-  remove: (productId: string) =>
-    apiFetch<void>(`/favorites/${productId}`, { method: "DELETE" }),
 };
 
 export const ordersApi = {
@@ -181,7 +180,6 @@ export const ordersApi = {
   listAll: (params: OrderListParams = {}) =>
     apiFetch<Paginated<Order>>(`/orders/admin${toQueryString(params)}`),
 
-  get: (id: string) => apiFetch<Order>(`/orders/${id}`),
 
   create: () => apiFetch<Order>("/orders", { method: "POST", body: {} }),
 

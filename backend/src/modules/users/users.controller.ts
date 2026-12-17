@@ -2,13 +2,17 @@ import { FastifyRequest, FastifyReply } from 'fastify';
 import { UsersService } from './users.service.js';
 import { sendSuccess, sendNoContent } from '../../common/utils/http.js';
 import { AppError } from '../../common/errors/AppError.js';
+import { assertAdmin, forgetAdminRole } from '../../common/middlewares/admin.js';
+import { UpdateUserInput } from './users.schema.js';
 
 export class UsersController {
   constructor(private service: UsersService) {}
 
-  private assertSelfOrAdmin(request: FastifyRequest, targetId: string): void {
-    const user = request.user!;
-    if (user.userId !== targetId && user.role !== 'admin') {
+  private async assertSelfOrAdmin(request: FastifyRequest, targetId: string): Promise<void> {
+    if (request.user!.userId === targetId) return;
+    try {
+      await assertAdmin(request);
+    } catch {
       throw AppError.forbidden('You can only access your own account');
     }
   }
@@ -17,7 +21,7 @@ export class UsersController {
     request: FastifyRequest<{ Params: { id: string } }>,
     reply: FastifyReply
   ): Promise<void> {
-    this.assertSelfOrAdmin(request, request.params.id);
+    await this.assertSelfOrAdmin(request, request.params.id);
     const user = await this.service.getUser(request.params.id);
     sendSuccess(reply, user);
   }
@@ -26,9 +30,7 @@ export class UsersController {
     request: FastifyRequest<{ Querystring: { page?: string; limit?: string } }>,
     reply: FastifyReply
   ): Promise<void> {
-    if (request.user!.role !== 'admin') {
-      throw AppError.forbidden('Admin access required');
-    }
+    await assertAdmin(request);
     const page = request.query.page ? parseInt(request.query.page) : undefined;
     const limit = request.query.limit ? parseInt(request.query.limit) : undefined;
     const result = await this.service.getUsers({ page, limit });
@@ -38,11 +40,11 @@ export class UsersController {
   async updateUser(
     request: FastifyRequest<{
       Params: { id: string };
-      Body: { name?: string; email?: string; phone?: string };
+      Body: UpdateUserInput;
     }>,
     reply: FastifyReply
   ): Promise<void> {
-    this.assertSelfOrAdmin(request, request.params.id);
+    await this.assertSelfOrAdmin(request, request.params.id);
     const user = await this.service.updateUser(request.params.id, request.body);
     sendSuccess(reply, user);
   }
@@ -51,8 +53,9 @@ export class UsersController {
     request: FastifyRequest<{ Params: { id: string } }>,
     reply: FastifyReply
   ): Promise<void> {
-    this.assertSelfOrAdmin(request, request.params.id);
+    await this.assertSelfOrAdmin(request, request.params.id);
     await this.service.deleteUser(request.params.id);
+    forgetAdminRole(request.params.id);
     sendNoContent(reply);
   }
 }

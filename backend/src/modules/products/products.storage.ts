@@ -56,10 +56,13 @@ export async function uploadProductImage(
 
   await ensureBucket();
 
-  // Store a WebP copy (lighter, max 1600px wide); keep the original only if it cannot be converted.
+  // Store a WebP copy (lighter, max 1600px wide). A file that cannot be
+  // decoded is not a real image, so it is refused instead of stored.
   const optimized = await toWebp(buffer, mimetype, 1600);
-  const storedExtension = optimized.contentType === 'image/webp' ? 'webp' : extension;
-  const path = `products/${randomUUID()}.${storedExtension}`;
+  if (optimized.contentType !== 'image/webp') {
+    throw AppError.badRequest('Image illisible. Utilisez un fichier JPG, PNG, WebP, GIF ou AVIF valide.');
+  }
+  const path = `products/${randomUUID()}.webp`;
 
   const { error } = await supabase.storage.from(BUCKET).upload(path, optimized.buffer, {
     contentType: optimized.contentType,

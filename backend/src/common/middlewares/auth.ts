@@ -28,7 +28,7 @@ export async function optionalAuthenticate(
   if (!authHeader || !authHeader.startsWith('Bearer ')) return;
 
   try {
-    const decoded = jwt.verify(authHeader.substring(7), env.JWT_SECRET) as JWTPayload;
+    const decoded = jwt.verify(authHeader.substring(7), env.JWT_SECRET, { algorithms: ['HS256'] }) as JWTPayload;
     request.user = decoded;
   } catch {
     // Ignore invalid tokens: the route stays public.
@@ -48,7 +48,7 @@ export async function authenticate(
 
     const token = authHeader.substring(7);
 
-    const decoded = jwt.verify(token, env.JWT_SECRET) as JWTPayload;
+    const decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] }) as JWTPayload;
     request.user = decoded;
   } catch (error) {
     if (error instanceof jwt.TokenExpiredError) {

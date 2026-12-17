@@ -3,17 +3,13 @@ import { ProductsService } from './products.service.js';
 import { CreateProductInput, UpdateProductInput } from './products.repository.js';
 import { sendSuccess, sendCreated, sendNoContent } from '../../common/utils/http.js';
 import { AppError } from '../../common/errors/AppError.js';
+import { assertAdmin } from '../../common/middlewares/admin.js';
 import { downloadProductImage } from './products.storage.js';
 import { getCachedImage, parseImageWidth, setCachedImage, toWebp } from './products.images.js';
 
 export class ProductsController {
   constructor(private service: ProductsService) {}
 
-  private assertAdmin(request: FastifyRequest): void {
-    if (request.user?.role !== 'admin') {
-      throw AppError.forbidden('Admin access required');
-    }
-  }
 
   private wantsBasePricing(request: FastifyRequest): boolean {
     return (
@@ -48,7 +44,7 @@ export class ProductsController {
     request: FastifyRequest<{ Body: { productIds: string[] } }>,
     reply: FastifyReply
   ): Promise<void> {
-    this.assertAdmin(request);
+    await assertAdmin(request);
     sendSuccess(reply, await this.service.setRecommended(request.body.productIds));
   }
 
@@ -61,6 +57,7 @@ export class ProductsController {
         search?: string;
         minPrice?: string;
         maxPrice?: string;
+        sort?: string;
         pricing?: string;
         withPriceRange?: string;
       };
@@ -76,6 +73,11 @@ export class ProductsController {
       search: request.query.search,
       minPrice: request.query.minPrice ? Number(request.query.minPrice) : undefined,
       maxPrice: request.query.maxPrice ? Number(request.query.maxPrice) : undefined,
+      // Anything else keeps the default order.
+      sort:
+        request.query.sort === 'price_asc' || request.query.sort === 'price_desc'
+          ? request.query.sort
+          : undefined,
       basePricing: this.wantsBasePricing(request),
       withPriceRange: request.query.withPriceRange === 'true',
     });
@@ -116,6 +118,7 @@ export class ProductsController {
     }
 
     const response = await fetch(imageUrl, {
+      redirect: 'error',
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) {
@@ -177,7 +180,7 @@ export class ProductsController {
     request: FastifyRequest,
     reply: FastifyReply
   ): Promise<void> {
-    this.assertAdmin(request);
+    await assertAdmin(request);
 
     const file = await request.file();
     if (!file) {
@@ -197,7 +200,7 @@ export class ProductsController {
     request: FastifyRequest<{ Body: CreateProductInput }>,
     reply: FastifyReply
   ): Promise<void> {
-    this.assertAdmin(request);
+    await assertAdmin(request);
     const product = await this.service.createProduct(request.body);
     sendCreated(reply, product);
   }
@@ -206,7 +209,7 @@ export class ProductsController {
     request: FastifyRequest<{ Params: { id: string }; Body: UpdateProductInput }>,
     reply: FastifyReply
   ): Promise<void> {
-    this.assertAdmin(request);
+    await assertAdmin(request);
     const product = await this.service.updateProduct(request.params.id, request.body);
     sendSuccess(reply, product);
   }
@@ -215,7 +218,7 @@ export class ProductsController {
     request: FastifyRequest<{ Params: { id: string } }>,
     reply: FastifyReply
   ): Promise<void> {
-    this.assertAdmin(request);
+    await assertAdmin(request);
     await this.service.deleteProduct(request.params.id);
     sendNoContent(reply);
   }

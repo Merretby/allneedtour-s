@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import NotificationListener from "@/components/NotificationListener";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -21,12 +21,17 @@ const Orders = lazy(() => import("./pages/Orders"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Contact = lazy(() => import("./pages/Contact"));
-const Search = lazy(() => import("./pages/Search"));
 const Catalog = lazy(() => import("./pages/Catalog"));
 const BlackFriday = lazy(() => import("./pages/BlackFriday"));
 const Admin = lazy(() => import("./pages/Admin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const History = lazy(() => import("./pages/History"));
+
+/** Old search links (/search?q=…) now open the catalogue with that search. */
+const SearchRedirect = () => {
+  const { search } = useLocation();
+  return <Navigate to={`/products${search}`} replace />;
+};
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -90,7 +95,7 @@ const App = () => (
             />
             <Route path="/history" element={<History />} />
             <Route path="/contact" element={<Contact />} />
-            <Route path="/search" element={<Search />} />
+            <Route path="/search" element={<SearchRedirect />} />
             <Route path="/products" element={<Catalog />} />
             <Route path="/black-friday" element={<BlackFriday />} />
             <Route path="/category/:slug" element={<Category />} />

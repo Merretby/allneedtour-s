@@ -12,6 +12,9 @@ import { registerRoutes } from './routes.js';
 export async function createServer() {
   const fastify = Fastify({
     logger,
+    // On Vercel every request arrives through its proxy; trust it so rate
+    // limits count each visitor's real IP instead of one shared proxy IP.
+    trustProxy: Boolean(process.env.VERCEL),
   });
 
   await fastify.register(cors, corsOptions);

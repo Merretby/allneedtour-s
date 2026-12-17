@@ -12,21 +12,24 @@ export async function authRouter(fastify: FastifyInstance): Promise<void> {
   const service = new AuthService(repository);
   const controller = new AuthController(service);
 
+  // Password-guessing protection: far stricter than the global limit.
+  const authLimit = { rateLimit: { max: 10, timeWindow: 15 * 60 * 1000 } };
+
   fastify.post(
     '/register',
-    { preHandler: [validate(registerSchema)] },
+    { config: authLimit, preHandler: [validate(registerSchema)] },
     controller.register.bind(controller) as unknown as RouteHandlerMethod
   );
 
   fastify.post(
     '/login',
-    { preHandler: [validate(loginSchema)] },
+    { config: authLimit, preHandler: [validate(loginSchema)] },
     controller.login.bind(controller) as unknown as RouteHandlerMethod
   );
 
   fastify.post(
     '/change-password',
-    { preHandler: [authenticate, validate(changePasswordSchema)] },
+    { config: authLimit, preHandler: [authenticate, validate(changePasswordSchema)] },
     controller.changePassword.bind(controller) as unknown as RouteHandlerMethod
   );
 

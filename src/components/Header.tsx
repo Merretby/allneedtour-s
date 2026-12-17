@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { Search, User, Heart, ShoppingCart, Tag, Package, Gift, Clock, Shield, LogOut, LayoutDashboard, Repeat } from "lucide-react";
 import MobileMenu from "@/components/MobileMenu";
 import NotificationToggle from "@/components/NotificationToggle";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -16,13 +15,23 @@ import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/lib/api/hooks";
 
+/** Most visited categories, shown in the header on wide screens. */
+const HEADER_CATEGORIES = [
+  { label: "Bons plans", slug: "bons-plans" },
+  { label: "K-Beauty", slug: "k-beauty" },
+  { label: "Skincare", slug: "skincare" },
+  { label: "Maquillage", slug: "maquillage" },
+  { label: "Parfums", slug: "parfums" },
+  { label: "Capillaire", slug: "capillaire" },
+  { label: "Corps & Bain", slug: "corps-bain" },
+];
+
 const Header = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
   const { data: cart } = useCart();
   const cartCount = (cart ?? []).reduce((sum, item) => sum + item.quantity, 0);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   // Kept in a ref so a pending close survives re-renders and can be cancelled
   // when the pointer moves from the icon into the menu.
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -64,13 +73,6 @@ const Header = () => {
     navigate("/auth");
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
-
   return (
     <header className="site-header bg-card border-b border-border shadow-sm">
       <div className="site-header__inner flex w-full flex-col gap-2 px-4 py-2 md:h-full md:flex-row md:items-center md:gap-0 md:py-0">
@@ -78,30 +80,45 @@ const Header = () => {
           <MobileMenu />
 
           {/* Logo */}
-          <a href="/" className="site-header__logo flex-shrink-0">
+          <Link to="/" className="site-header__logo flex-shrink-0">
             <img
               src="/logo.webp"
               alt="AllNeed"
               className="h-12 w-12 rounded object-contain md:h-20 md:w-20"
             />
-          </a>
+          </Link>
 
-          {/* Search Bar */}
-          <div className="hidden min-w-0 flex-1 md:flex">
-            <form onSubmit={handleSearch} className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Rechercher un produit, une marque…"
-                className="h-11 rounded-full border-border bg-secondary pl-10"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </form>
-          </div>
+          {/* Main categories (the full list stays in "Catégories") */}
+          <nav aria-label="Catégories principales" className="hidden min-w-0 flex-1 justify-center lg:flex">
+            <ul className="flex items-center gap-1 xl:gap-2">
+              {HEADER_CATEGORIES.map((category, index) => (
+                // Laptops (1024–1279px) have room for the first four only.
+                <li key={category.slug} className={index >= 4 ? "hidden xl:block" : undefined}>
+                  <NavLink
+                    to={`/category/${category.slug}`}
+                    className={({ isActive }) =>
+                      `relative whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors hover:bg-secondary hover:text-foreground ${
+                        isActive ? "bg-secondary font-semibold text-foreground" : "font-medium text-foreground/75"
+                      }`
+                    }
+                  >
+                    {category.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           {/* Icons */}
           <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-2">
+            {/* Search now lives in the product filters; this opens it. */}
+            <button
+              aria-label="Rechercher un produit"
+              onClick={() => navigate("/products", { state: { focusSearch: true } })}
+              className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary hover:text-primary smooth-transition"
+            >
+              <Search className="h-5 w-5" />
+            </button>
             <button 
               aria-label="Bons plans"
               onClick={() => navigate("/category/bons-plans")}
@@ -257,22 +274,6 @@ const Header = () => {
               )}
             </button>
           </div>
-        </div>
-
-        {/* Mobile Search */}
-        <div className="md:hidden">
-          <form onSubmit={handleSearch} role="search" className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              enterKeyHint="search"
-              aria-label="Rechercher un produit"
-              placeholder="Rechercher un produit…"
-              className="h-11 pl-10 bg-secondary border-border rounded-full"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </form>
         </div>
       </div>
     </header>
