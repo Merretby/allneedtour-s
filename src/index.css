@@ -156,7 +156,6 @@ All colors MUST be HSL.
 
   .site-header__logo {
     display: flex;
-    width: var(--site-sidebar-width);
     align-items: center;
     justify-content: flex-start;
   }
@@ -174,22 +173,6 @@ All colors MUST be HSL.
   main > .site-footer,
   div > .site-footer {
     width: 100vw;
-  }
-
-  @media (min-width: 768px) {
-    .site-sidebar {
-      position: fixed;
-      top: var(--site-chrome-height);
-      bottom: 0;
-      left: 0;
-      z-index: 40;
-      width: var(--site-sidebar-width);
-      overflow-y: auto;
-    }
-
-    main > .site-footer {
-      margin-left: calc(-1 * var(--site-sidebar-width));
-    }
   }
 
   @media (max-width: 767px) {

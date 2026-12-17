@@ -385,7 +385,7 @@ const Admin = () => {
       <Header />
       <Navigation />
 
-      <div className="container mx-auto min-w-0 px-4 py-8 md:ml-64 md:w-[calc(100%-16rem)]">
+      <div className="container mx-auto min-w-0 px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-heading font-bold text-foreground">
             Tableau de bord admin

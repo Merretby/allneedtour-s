@@ -1,4 +1,5 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
 import { Tag } from "lucide-react";
 import CategoryTree from "@/components/CategoryTree";
 import { useBlackFriday } from "@/lib/api/hooks";
@@ -6,13 +7,14 @@ import { useVisibleCategories } from "@/lib/navigation-categories";
 
 const Navigation = () => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { data: blackFriday } = useBlackFriday();
   const visibleCategories = useVisibleCategories();
 
   return (
     <nav
       data-site-sidebar
-      className="site-sidebar border-b border-border bg-card md:border-b-0 md:border-r"
+      className="site-sidebar border-b border-border bg-card md:hidden"
     >
       <div>
         <div className="flex gap-2 overflow-x-auto p-3 md:block md:space-y-1 md:overflow-visible md:p-4">
@@ -27,7 +29,10 @@ const Navigation = () => {
           )}
           <button
             onClick={() => navigate("/products")}
-            className="inline-flex w-auto flex-shrink-0 items-center rounded-lg px-3 py-2 text-left text-sm font-semibold text-foreground hover:bg-secondary hover:text-primary md:w-full"
+            className={cn(
+              "inline-flex w-auto flex-shrink-0 items-center rounded-lg px-3 py-2 text-left text-sm font-semibold text-foreground transition-colors hover:bg-secondary md:w-full",
+              pathname === "/products" && "bg-secondary text-primary"
+            )}
           >
             Tous les produits
           </button>
@@ -45,7 +50,7 @@ const Navigation = () => {
               {category.name}
             </button>
           ))}
-          <div className="hidden space-y-1 md:block">
+          <div className="hidden md:mt-3 md:block md:border-t md:border-border md:pt-3">
             <CategoryTree categories={visibleCategories} onNavigate={navigate} />
           </div>
         </div>

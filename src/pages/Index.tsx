@@ -92,7 +92,7 @@ const Index = () => {
       <TopBar />
       <Header />
       <Navigation />
-      <div className="min-w-0 md:ml-64 md:w-[calc(100%-16rem)]">
+      <div className="min-w-0">
         <HeroCarousel />
 
       {/* Black Friday Section */}

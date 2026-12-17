@@ -50,7 +50,7 @@ const Profile = () => {
       <Header />
       <Navigation />
 
-      <main className="container mx-auto min-w-0 px-4 py-8 md:ml-64 md:w-[calc(100%-16rem)]">
+      <main className="container mx-auto min-w-0 px-4 py-8">
         <h1 className="text-3xl font-heading font-bold mb-8">Mon Profil</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

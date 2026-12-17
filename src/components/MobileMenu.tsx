@@ -29,14 +29,15 @@ const MobileMenu = () => {
       <SheetTrigger asChild>
         <button
           aria-label="Ouvrir le menu des catégories"
-          className="-ml-2 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full hover:bg-secondary md:hidden"
+          className="-ml-2 flex h-11 w-11 flex-shrink-0 items-center justify-center gap-2 rounded-full transition-colors hover:bg-secondary md:ml-0 md:w-auto md:rounded-lg md:px-3 md:text-sm md:font-medium"
         >
-          <Menu className="h-6 w-6" />
+          <Menu className="h-6 w-6 md:h-5 md:w-5" />
+          <span className="hidden md:inline">Catégories</span>
         </button>
       </SheetTrigger>
       <SheetContent
         side="left"
-        className="z-[70] flex w-[85vw] max-w-sm flex-col gap-0 bg-card p-0 md:hidden [&>button:last-child]:right-2 [&>button:last-child]:top-2 [&>button:last-child]:p-3"
+        className="z-[70] flex w-[85vw] max-w-sm flex-col gap-0 bg-card p-0 [&>button:last-child]:right-2 [&>button:last-child]:top-2 [&>button:last-child]:p-3"
       >
         <div className="border-b border-border px-5 py-4 pr-14">
           <SheetTitle>Catégories</SheetTitle>
