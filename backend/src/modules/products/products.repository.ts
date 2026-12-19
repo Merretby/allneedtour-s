@@ -49,6 +49,17 @@ function sanitizeSearch(search: string): string {
 
 export type ProductSort = 'price_asc' | 'price_desc';
 
+/** The admin-managed product lists of the home page. */
+export const HOME_LISTS = ['recommended', 'bestsellers', 'deals'] as const;
+export type HomeList = (typeof HOME_LISTS)[number];
+
+/** Shoppers only see products that have a picture; admins see every product. */
+function withPicture<Q extends { not(column: string, op: string, value: null): Q; neq(column: string, value: string): Q }>(
+  query: Q
+): Q {
+  return query.not('image_url', 'is', null).neq('image_url', '');
+}
+
 export class ProductsRepository {
   async findById(id: string): Promise<Product | null> {
     const { data, error } = await supabase
@@ -72,12 +83,13 @@ export class ProductsRepository {
     return data;
   }
 
-  /** Products the admin picked for the home page, in their chosen order. */
-  async findRecommended(): Promise<Product[]> {
-    const { data, error } = await supabase
-      .from('product_recommendations')
-      .select('position, product:products(*)')
-      .order('position', { ascending: true });
+  /** Products the admin picked for a home page list, in their chosen order. */
+  async findRecommended(list: HomeList = 'recommended'): Promise<Product[]> {
+    const query =
+      list === 'recommended'
+        ? supabase.from('product_recommendations').select('position, product:products(*)')
+        : supabase.from('home_product_picks').select('position, product:products(*)').eq('list', list);
+    const { data, error } = await query.order('position', { ascending: true });
 
     if (error) throw error;
     return (data || [])
@@ -85,17 +97,32 @@ export class ProductsRepository {
       .filter((product): product is Product => Boolean(product));
   }
 
-  async replaceRecommended(productIds: string[]): Promise<void> {
+  async replaceRecommended(productIds: string[], list: HomeList = 'recommended'): Promise<void> {
+    if (list === 'recommended') {
+      const { error: deleteError } = await supabase
+        .from('product_recommendations')
+        .delete()
+        .not('product_id', 'is', null);
+      if (deleteError) throw deleteError;
+
+      if (productIds.length === 0) return;
+      const { error } = await supabase
+        .from('product_recommendations')
+        .insert(productIds.map((product_id, position) => ({ product_id, position })));
+      if (error) throw error;
+      return;
+    }
+
     const { error: deleteError } = await supabase
-      .from('product_recommendations')
+      .from('home_product_picks')
       .delete()
-      .not('product_id', 'is', null);
+      .eq('list', list);
     if (deleteError) throw deleteError;
 
     if (productIds.length === 0) return;
     const { error } = await supabase
-      .from('product_recommendations')
-      .insert(productIds.map((product_id, position) => ({ product_id, position })));
+      .from('home_product_picks')
+      .insert(productIds.map((product_id, position) => ({ list, product_id, position })));
     if (error) throw error;
   }
 
@@ -115,6 +142,8 @@ export class ProductsRepository {
       .from('products')
       .select('id')
       .in('category', categories)
+      .not('image_url', 'is', null)
+      .neq('image_url', '')
       .limit(1);
     if (error) throw error;
     return (data?.length ?? 0) > 0;
@@ -127,9 +156,11 @@ export class ProductsRepository {
     search?: string,
     minPrice?: number,
     maxPrice?: number,
-    sort?: ProductSort
+    sort?: ProductSort,
+    includeWithoutPicture = false
   ): Promise<{ products: Product[]; total: number }> {
     let query = supabase.from('products').select('*', { count: 'exact' });
+    if (!includeWithoutPicture) query = withPicture(query);
 
     if (category) {
       const categories = category.split(',').map((value) => value.trim()).filter(Boolean);
@@ -161,7 +192,8 @@ export class ProductsRepository {
 
   async findPriceBounds(
     category?: string,
-    search?: string
+    search?: string,
+    includeWithoutPicture = false
   ): Promise<{ min: number; max: number }> {
     const findPrice = async (ascending: boolean) => {
       let query = supabase
@@ -169,6 +201,7 @@ export class ProductsRepository {
         .select('price')
         .order('price', { ascending })
         .limit(1);
+      if (!includeWithoutPicture) query = withPicture(query);
       if (category) {
         const categories = category.split(',').map((value) => value.trim()).filter(Boolean);
         if (categories.length === 1) query = query.eq('category', categories[0]);

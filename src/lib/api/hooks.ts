@@ -11,6 +11,7 @@ import {
   ordersApi,
   productsApi,
   usersApi,
+  type HomeList,
 } from "@/lib/api/endpoints";
 import type { OrderStatus, Product, ProductInput, User } from "@/lib/api/types";
 import { useAuth } from "@/context/AuthContext";
@@ -84,19 +85,19 @@ export function useProduct(id?: string) {
 }
 
 /** Products the admin chose for the home page, in order. */
-export function useRecommendations() {
+export function useRecommendations(list: HomeList = "recommended") {
   return useQuery({
-    queryKey: ["products", "recommendations"],
-    queryFn: () => productsApi.recommendations(),
+    queryKey: ["products", "recommendations", list],
+    queryFn: () => productsApi.recommendations(list),
   });
 }
 
-export function useSetRecommendations() {
+export function useSetRecommendations(list: HomeList = "recommended") {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (productIds: string[]) => productsApi.setRecommendations(productIds),
+    mutationFn: (productIds: string[]) => productsApi.setRecommendations(productIds, list),
     onSuccess: (products) => {
-      queryClient.setQueryData(["products", "recommendations"], products);
+      queryClient.setQueryData(["products", "recommendations", list], products);
     },
   });
 }

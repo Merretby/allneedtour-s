@@ -48,7 +48,7 @@ const History = () => {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="grid grid-cols-3 gap-2 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
             {products.map((product) => (
               <div key={product.id} className="flex flex-col gap-1">
                 <ProductCard product={product} />

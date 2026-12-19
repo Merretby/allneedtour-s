@@ -305,7 +305,7 @@ const ProductDetail = () => {
         {similarProducts.length > 0 && (
           <section className="mt-16">
             <h2 className="mb-6 text-2xl font-heading font-bold">Vous aimerez aussi</h2>
-            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+            <div className="grid grid-cols-3 gap-2 sm:gap-6 lg:grid-cols-4">
               {similarProducts.map((item) => (
                 <ProductCard key={item.id} product={item} />
               ))}

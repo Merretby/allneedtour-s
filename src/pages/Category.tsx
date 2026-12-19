@@ -216,7 +216,7 @@ const Category = () => {
         {!isLoading && !isError && products.length > 0 && (
           <div
             aria-busy={isUpdating}
-            className={`grid grid-cols-2 gap-3 transition-opacity sm:gap-6 lg:grid-cols-4 ${
+            className={`grid grid-cols-3 gap-2 transition-opacity sm:gap-6 lg:grid-cols-4 ${
               isUpdating ? "pointer-events-none opacity-50" : ""
             }`}
           >

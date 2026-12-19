@@ -56,6 +56,9 @@ export const authApi = {
     apiFetch<{ changed: boolean }>("/auth/change-password", { method: "POST", body: input }),
 };
 
+/** The admin-managed product lists of the home page. */
+export type HomeList = "recommended" | "bestsellers" | "deals";
+
 export const productsApi = {
   list: (params: ProductListParams = {}, options: { auth?: boolean } = {}) =>
     apiFetch<Paginated<Product>>(`/products${toQueryString(params)}`, {
@@ -74,11 +77,11 @@ export const productsApi = {
       auth: false,
     }),
 
-  recommendations: () =>
-    apiFetch<Product[]>("/products/recommendations", { auth: false }),
+  recommendations: (list: HomeList = "recommended") =>
+    apiFetch<Product[]>(`/products/recommendations?list=${list}`, { auth: false }),
 
-  setRecommendations: (productIds: string[]) =>
-    apiFetch<Product[]>("/products/recommendations", {
+  setRecommendations: (productIds: string[], list: HomeList = "recommended") =>
+    apiFetch<Product[]>(`/products/recommendations?list=${list}`, {
       method: "PUT",
       body: { productIds },
     }),

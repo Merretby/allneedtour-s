@@ -463,7 +463,7 @@ const Admin = () => {
           <TabsList className="max-md:flex max-md:w-full max-md:justify-start max-md:overflow-x-auto">
             <TabsTrigger value="orders">Commandes</TabsTrigger>
             <TabsTrigger value="products">Produits</TabsTrigger>
-            <TabsTrigger value="recommendations">Recommandations</TabsTrigger>
+            <TabsTrigger value="recommendations">Accueil</TabsTrigger>
             <TabsTrigger value="reviews">Avis</TabsTrigger>
             <TabsTrigger value="black-friday">Black Friday</TabsTrigger>
             <TabsTrigger value="clients">Clients</TabsTrigger>
@@ -1058,7 +1058,7 @@ const Admin = () => {
             </Card>
           </TabsContent>
 
-          {/* ----------------------------- Black Friday ---------------------------- */}
+          {/* ------------------------ Page d'accueil (sélections) ------------------------ */}
           <TabsContent value="recommendations">
             <RecommendationsPanel />
           </TabsContent>

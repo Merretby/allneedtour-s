@@ -32,11 +32,11 @@ const ProductCarousel = ({ products }: ProductCarouselProps) => {
 
       <div
         ref={scrollRef}
-        className="flex gap-3 md:gap-4 overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory"
+        className="flex gap-2 md:gap-4 overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {products.map((product) => (
-          <div key={product.id} className="flex-none w-[60vw] max-w-[280px] md:w-[280px] snap-start">
+          <div key={product.id} className="flex-none w-[calc((100%-1rem)/3)] max-w-[280px] md:w-[280px] snap-start empty:hidden">
             <ProductCard product={product} />
           </div>
         ))}

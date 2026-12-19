@@ -1,6 +1,6 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { ProductsService } from './products.service.js';
-import { CreateProductInput, UpdateProductInput } from './products.repository.js';
+import { CreateProductInput, UpdateProductInput, HOME_LISTS, HomeList } from './products.repository.js';
 import { sendSuccess, sendCreated, sendNoContent } from '../../common/utils/http.js';
 import { AppError } from '../../common/errors/AppError.js';
 import { assertAdmin } from '../../common/middlewares/admin.js';
@@ -36,16 +36,25 @@ export class ProductsController {
     sendSuccess(reply, await this.service.getCategoryAvailability(request.body.groups));
   }
 
-  async getRecommended(_request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    sendSuccess(reply, await this.service.getRecommended());
+  /** ?list=bestsellers|deals; anything else means "Nos recommandations beauté". */
+  private homeList(request: FastifyRequest): HomeList {
+    const list = (request.query as { list?: string } | undefined)?.list;
+    return HOME_LISTS.includes(list as HomeList) ? (list as HomeList) : 'recommended';
+  }
+
+  async getRecommended(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+    sendSuccess(reply, await this.service.getRecommended(this.homeList(request)));
   }
 
   async setRecommended(
-    request: FastifyRequest<{ Body: { productIds: string[] } }>,
+    request: FastifyRequest<{ Body: { productIds: string[] }; Querystring: { list?: string } }>,
     reply: FastifyReply
   ): Promise<void> {
     await assertAdmin(request);
-    sendSuccess(reply, await this.service.setRecommended(request.body.productIds));
+    sendSuccess(
+      reply,
+      await this.service.setRecommended(request.body.productIds, this.homeList(request))
+    );
   }
 
   async getProducts(

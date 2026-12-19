@@ -1,4 +1,4 @@
-import { ProductsRepository, Product, CreateProductInput, UpdateProductInput, ProductSort } from './products.repository.js';
+import { ProductsRepository, Product, CreateProductInput, UpdateProductInput, ProductSort, HomeList } from './products.repository.js';
 import { CampaignsRepository } from '../campaigns/campaigns.repository.js';
 import { applyCampaignPricing } from '../campaigns/campaigns.pricing.js';
 import { AppError } from '../../common/errors/AppError.js';
@@ -54,10 +54,12 @@ export class ProductsService {
       params.search,
       params.minPrice,
       params.maxPrice,
-      params.sort
+      params.sort,
+      // Admins (base pricing) also see products without a picture, to add one.
+      params.basePricing
       ),
       params.withPriceRange
-        ? this.repository.findPriceBounds(params.category, params.search)
+        ? this.repository.findPriceBounds(params.category, params.search, params.basePricing)
         : Promise.resolve(undefined),
       params.basePricing
         ? Promise.resolve(new Map<string, number>())
@@ -92,22 +94,22 @@ export class ProductsService {
     return Object.fromEntries(entries);
   }
 
-  async getRecommended(): Promise<Product[]> {
+  async getRecommended(list: HomeList = 'recommended'): Promise<Product[]> {
     const [products, promoMap] = await Promise.all([
-      this.repository.findRecommended(),
+      this.repository.findRecommended(list),
       this.campaignsRepository.getActivePromoMap(),
     ]);
     if (promoMap.size === 0) return products;
     return products.map((product) => applyCampaignPricing(product, promoMap));
   }
 
-  async setRecommended(productIds: string[]): Promise<Product[]> {
+  async setRecommended(productIds: string[], list: HomeList = 'recommended'): Promise<Product[]> {
     const unique = [...new Set(productIds)];
     if (unique.length > 0 && (await this.repository.countExisting(unique)) !== unique.length) {
       throw AppError.badRequest('One or more products do not exist');
     }
-    await this.repository.replaceRecommended(unique);
-    return this.getRecommended();
+    await this.repository.replaceRecommended(unique, list);
+    return this.getRecommended(list);
   }
 
   async createProduct(input: CreateProductInput): Promise<Product> {

@@ -5,11 +5,43 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useProducts, useRecommendations, useSetRecommendations } from "@/lib/api/hooks";
+import type { HomeList } from "@/lib/api/endpoints";
 import { ApiError } from "@/lib/api/client";
 import type { Product } from "@/lib/api/types";
 import { formatPrice, resolveImageUrl } from "@/lib/format";
 
-const MAX_PICKS = 24;
+/** The home page lists the admin controls, with where and how each is shown. */
+const LISTS: Record<
+  HomeList,
+  { label: string; title: string; description: string; empty: string; max: number; saved: string }
+> = {
+  recommended: {
+    label: "Recommandations",
+    title: "Produits recommandés",
+    description: "Affichés dans « Nos recommandations beauté » sur la page d'accueil, dans cet ordre.",
+    empty: "Aucun produit choisi. La page d'accueil affiche les derniers produits jusqu'à ce que vous en ajoutiez.",
+    max: 24,
+    saved: "Recommandations enregistrées",
+  },
+  bestsellers: {
+    label: "Best-sellers",
+    title: "Best-sellers",
+    description:
+      "Onglet « Best-sellers » de la page d'accueil. Les 3 premiers sont affichés (2 sur mobile) ; le 4e sert d'image de fond à la carte « Voir tout ».",
+    empty: "Aucun produit choisi. La page d'accueil affiche les derniers produits jusqu'à ce que vous en ajoutiez.",
+    max: 4,
+    saved: "Best-sellers enregistrés",
+  },
+  deals: {
+    label: "Bonnes affaires",
+    title: "Bonnes affaires",
+    description:
+      "Onglet « Bonnes affaires » de la page d'accueil. Les 3 premiers sont affichés (2 sur mobile) ; le 4e sert d'image de fond à la carte « Voir tout ».",
+    empty: "Aucun produit choisi. La page d'accueil affiche les derniers produits en promotion jusqu'à ce que vous en ajoutiez.",
+    max: 4,
+    saved: "Bonnes affaires enregistrées",
+  },
+};
 
 const Thumb = ({ product }: { product: Product }) => (
   <img
@@ -23,10 +55,44 @@ const Thumb = ({ product }: { product: Product }) => (
   />
 );
 
-/** Admin picks and orders the products shown in "Nos recommandations beauté". */
+/** Admin picks and orders the products of the home page lists. */
 const RecommendationsPanel = () => {
-  const recommendations = useRecommendations();
-  const saveRecommendations = useSetRecommendations();
+  const [list, setList] = useState<HomeList>("recommended");
+  return (
+    <div className="space-y-4">
+      <div
+        role="tablist"
+        aria-label="Liste de la page d'accueil"
+        className="inline-flex flex-wrap rounded-full border border-border bg-card p-1"
+      >
+        {(Object.keys(LISTS) as HomeList[]).map((value) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={list === value}
+            onClick={() => setList(value)}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+              list === value
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {LISTS[value].label}
+          </button>
+        ))}
+      </div>
+      {/* The key gives each list its own unsaved state. */}
+      <ListEditor key={list} list={list} />
+    </div>
+  );
+};
+
+const ListEditor = ({ list }: { list: HomeList }) => {
+  const config = LISTS[list];
+  const MAX_PICKS = config.max;
+  const recommendations = useRecommendations(list);
+  const saveRecommendations = useSetRecommendations(list);
   const [picks, setPicks] = useState<Product[]>([]);
   const [dirty, setDirty] = useState(false);
   const [searchInput, setSearchInput] = useState("");
@@ -62,10 +128,10 @@ const RecommendationsPanel = () => {
       const saved = await saveRecommendations.mutateAsync(picks.map((product) => product.id));
       setPicks(saved);
       setDirty(false);
-      toast.success("Recommandations enregistrées");
+      toast.success(config.saved);
     } catch (error) {
       toast.error(
-        error instanceof ApiError ? error.message : "Impossible d'enregistrer les recommandations"
+        error instanceof ApiError ? error.message : "Impossible d'enregistrer cette liste"
       );
     }
   };
@@ -74,22 +140,19 @@ const RecommendationsPanel = () => {
     <div className="grid gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Produits recommandés</CardTitle>
-          <CardDescription>
-            Affichés dans « Nos recommandations beauté » sur la page d'accueil, dans cet ordre.
-          </CardDescription>
+          <CardTitle>{config.title}</CardTitle>
+          <CardDescription>{config.description}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {recommendations.isLoading ? (
             <p className="text-sm text-muted-foreground">Chargement…</p>
           ) : recommendations.isError ? (
             <p className="text-sm text-destructive">
-              Impossible de charger les recommandations.
+              Impossible de charger cette liste.
             </p>
           ) : picks.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-              Aucun produit choisi. La page d'accueil affiche les derniers produits
-              jusqu'à ce que vous en ajoutiez.
+              {config.empty}
             </p>
           ) : (
             <ol className="divide-y divide-border rounded-lg border border-border">

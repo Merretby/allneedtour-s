@@ -86,7 +86,7 @@ const Favorites = () => {
                 {favorites.length} produit{favorites.length > 1 ? "s" : ""} dans vos favoris
               </p>
 
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+              <div className="grid grid-cols-3 lg:grid-cols-4 gap-2 md:gap-6">
                 {favorites.map((favorite) => {
                   const product = favorite.product;
                   const price = toNumber(product.price);

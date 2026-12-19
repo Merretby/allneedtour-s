@@ -27,6 +27,8 @@ const Index = () => {
   const { data, isLoading } = useProducts({ limit: 12 });
   const { data: picks, isLoading: picksLoading } = useRecommendations();
   const { data: blackFriday } = useBlackFriday();
+  const { data: bestsellerPicks } = useRecommendations("bestsellers");
+  const { data: dealPicks } = useRecommendations("deals");
   const recommendedProducts = data?.data ?? [];
   // The admin's picks, or the latest products until the admin chooses some.
   const featuredProducts = picks && picks.length > 0 ? picks : recommendedProducts;
@@ -34,10 +36,11 @@ const Index = () => {
   const deals = recommendedProducts.filter(
     (product) => toNumber(product.compare_at_price) > toNumber(product.price)
   );
+  // The admin's picks for each tab, or an automatic choice until the admin picks some.
   const activeProducts =
     activeTab === "bestsellers"
-      ? recommendedProducts.slice(0, 4)
-      : (deals.length > 0 ? deals : recommendedProducts).slice(0, 4);
+      ? (bestsellerPicks?.length ? bestsellerPicks : recommendedProducts).slice(0, 4)
+      : (dealPicks?.length ? dealPicks : deals.length > 0 ? deals : recommendedProducts).slice(0, 4);
   const seeMorePath =
     activeTab === "bestsellers" ? "/category/nouveautes" : "/category/bons-plans";
 
@@ -84,7 +87,7 @@ const Index = () => {
                 Une sélection à prix réduit, pendant la campagne uniquement
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+            <div className="grid grid-cols-3 gap-2 sm:gap-6 lg:grid-cols-4">
               {blackFriday.products.slice(0, 4).map((product) => (
                 <ProductCard
                   key={product.id}
@@ -153,13 +156,14 @@ const Index = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
-            {activeProducts.slice(0, 3).map((product) => (
+          <div className="grid grid-cols-3 gap-2 md:grid-cols-4 md:gap-6">
+            {activeProducts.slice(0, 3).map((product, index) => (
               <Link
                 key={product.id}
                 to={productPath(product)}
                 onClick={() => seedProduct(product)}
-                className="group hover-lift"
+                // Phones show 2 products and the "Voir tout" card on one row.
+                className={`group hover-lift ${index === 2 ? "max-md:hidden" : ""}`}
               >
                 <div className="mb-3 aspect-square overflow-hidden rounded-xl bg-card">
                   <img
@@ -221,10 +225,10 @@ const Index = () => {
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
-          <SeasonalBanner title="Collection Été" bgColor="bg-wellness" />
-          <SeasonalBanner title="Hydratation Intense" bgColor="bg-card" />
-          <SeasonalBanner title="Hiver Cocooning" bgColor="bg-accent" />
-          <SeasonalBanner title="Protection Solaire" bgColor="bg-secondary" />
+          <SeasonalBanner title="Collection Été" bgColor="bg-wellness" to="/products?q=brume" />
+          <SeasonalBanner title="Hydratation Intense" bgColor="bg-card" to="/products?q=hydratant" />
+          <SeasonalBanner title="Hiver Cocooning" bgColor="bg-accent" to="/products?q=baume" />
+          <SeasonalBanner title="Protection Solaire" bgColor="bg-secondary" to="/products?q=solaire" />
         </div>
       </section>
 
