@@ -25,6 +25,8 @@ interface ProductListParams {
   maxPrice?: number;
   sort?: "price_asc" | "price_desc";
   withPriceRange?: boolean;
+  /** Comma-separated words: the product name contains at least one. */
+  nameHas?: string;
 }
 
 export const queryKeys = {

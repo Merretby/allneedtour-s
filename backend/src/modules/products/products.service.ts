@@ -40,6 +40,8 @@ export class ProductsService {
       minPrice?: number;
       maxPrice?: number;
       sort?: ProductSort;
+      /** Comma-separated words: the product name contains at least one. */
+      nameHas?: string;
       basePricing?: boolean;
       /** The min/max price costs two extra queries: only pages with a price filter ask for it. */
       withPriceRange?: boolean;
@@ -56,10 +58,11 @@ export class ProductsService {
       params.maxPrice,
       params.sort,
       // Admins (base pricing) also see products without a picture, to add one.
-      params.basePricing
+      params.basePricing,
+      params.nameHas
       ),
       params.withPriceRange
-        ? this.repository.findPriceBounds(params.category, params.search, params.basePricing)
+        ? this.repository.findPriceBounds(params.category, params.search, params.basePricing, params.nameHas)
         : Promise.resolve(undefined),
       params.basePricing
         ? Promise.resolve(new Map<string, number>())

@@ -25,6 +25,8 @@ interface ProductListParams {
   pricing?: "base";
   /** Also return the min/max price (costs extra work: only for pages with a price filter). */
   withPriceRange?: boolean;
+  /** Comma-separated words: the product name contains at least one. */
+  nameHas?: string;
 }
 
 interface OrderListParams {

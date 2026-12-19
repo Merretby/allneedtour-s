@@ -30,9 +30,19 @@ interface ProductFiltersProps {
     value: [number, number];
     onChange: (value: [number, number]) => void;
   };
+  /** Sub-category picker; left out on pages without sub-categories. */
+  subcategory?: {
+    /** "" means every sub-category. */
+    value: string;
+    options: string[];
+    onChange: (value: string) => void;
+  };
   autoFocusSearch?: boolean;
   searchPlaceholder?: string;
 }
+
+/** Radix Select needs a non-empty value for "all". */
+const ALL_SUBCATEGORIES = "__all__";
 
 const ProductFilters = ({
   search,
@@ -40,6 +50,7 @@ const ProductFilters = ({
   sort,
   onSortChange,
   price,
+  subcategory,
   autoFocusSearch = false,
   searchPlaceholder = "Rechercher un produit, une marque...",
 }: ProductFiltersProps) => {
@@ -104,6 +115,30 @@ const ProductFilters = ({
             </button>
           )}
         </form>
+
+        {subcategory && subcategory.options.length > 0 && (
+          <Select
+            value={subcategory.value || ALL_SUBCATEGORIES}
+            onValueChange={(value) =>
+              subcategory.onChange(value === ALL_SUBCATEGORIES ? "" : value)
+            }
+          >
+            <SelectTrigger className="h-10 sm:w-64" aria-label="Filtrer par sous-catégorie">
+              <span className="mr-1 shrink-0 text-muted-foreground">Catégorie :</span>
+              <span className="min-w-0 truncate text-left">
+                <SelectValue />
+              </span>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_SUBCATEGORIES}>Toutes</SelectItem>
+              {subcategory.options.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
 
         <Select value={sort} onValueChange={(value) => onSortChange(value as ProductSortOption)}>
           <SelectTrigger className="h-10 sm:w-64" aria-label="Trier les produits">

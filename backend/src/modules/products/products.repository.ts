@@ -53,6 +53,45 @@ export type ProductSort = 'price_asc' | 'price_desc';
 export const HOME_LISTS = ['recommended', 'bestsellers', 'deals'] as const;
 export type HomeList = (typeof HOME_LISTS)[number];
 
+/**
+ * Name filter: "serum,ampoule" keeps products whose name contains any of the
+ * words. Groups separated by ";" must all match ("femme;parfum"), and a word
+ * starting with "-" excludes names containing it ("masque;-cheveux").
+ */
+interface NameFilter {
+  anyOf: string[];
+  exclude: string[];
+}
+
+function parseNameHas(nameHas?: string): NameFilter[] {
+  return (nameHas ?? '')
+    .split(';')
+    .slice(0, 4)
+    .map((group) => {
+      const words = group.split(',').map((word) => word.trim()).filter(Boolean).slice(0, 15);
+      return {
+        anyOf: words.filter((word) => !word.startsWith('-')).map(sanitizeSearch).filter(Boolean),
+        exclude: words
+          .filter((word) => word.startsWith('-'))
+          .map((word) => sanitizeSearch(word.slice(1)))
+          .filter(Boolean),
+      };
+    })
+    .filter((group) => group.anyOf.length > 0 || group.exclude.length > 0);
+}
+
+function applyNameFilters<Q extends { or(filter: string): Q; not(column: string, op: string, value: string): Q }>(
+  query: Q,
+  filters: NameFilter[]
+): Q {
+  let next = query;
+  for (const { anyOf, exclude } of filters) {
+    if (anyOf.length) next = next.or(anyOf.map((word) => `name.ilike.%${word}%`).join(','));
+    for (const word of exclude) next = next.not('name', 'ilike', `%${word}%`);
+  }
+  return next;
+}
+
 /** Shoppers only see products that have a picture; admins see every product. */
 function withPicture<Q extends { not(column: string, op: string, value: null): Q; neq(column: string, value: string): Q }>(
   query: Q
@@ -157,10 +196,12 @@ export class ProductsRepository {
     minPrice?: number,
     maxPrice?: number,
     sort?: ProductSort,
-    includeWithoutPicture = false
+    includeWithoutPicture = false,
+    nameHas?: string
   ): Promise<{ products: Product[]; total: number }> {
     let query = supabase.from('products').select('*', { count: 'exact' });
     if (!includeWithoutPicture) query = withPicture(query);
+    query = applyNameFilters(query, parseNameHas(nameHas));
 
     if (category) {
       const categories = category.split(',').map((value) => value.trim()).filter(Boolean);
@@ -193,8 +234,10 @@ export class ProductsRepository {
   async findPriceBounds(
     category?: string,
     search?: string,
-    includeWithoutPicture = false
+    includeWithoutPicture = false,
+    nameHas?: string
   ): Promise<{ min: number; max: number }> {
+    const nameFilters = parseNameHas(nameHas);
     const findPrice = async (ascending: boolean) => {
       let query = supabase
         .from('products')
@@ -202,6 +245,7 @@ export class ProductsRepository {
         .order('price', { ascending })
         .limit(1);
       if (!includeWithoutPicture) query = withPicture(query);
+      query = applyNameFilters(query, nameFilters);
       if (category) {
         const categories = category.split(',').map((value) => value.trim()).filter(Boolean);
         if (categories.length === 1) query = query.eq('category', categories[0]);

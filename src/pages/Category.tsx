@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useSearchParams } from "react-router-dom";
 import TopBar from "@/components/TopBar";
 import Header from "@/components/Header";
@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { useProducts } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/client";
 import { categoryFilter } from "@/lib/category-filters";
+import { findSubcategoryFilter } from "@/lib/subcategory-filters";
+import { useVisibleCategories } from "@/lib/navigation-categories";
 const categoryNames: Record<string, string> = {
   "bons-plans": "Bons Plans & Cadeaux",
   "k-beauty": "K-Beauty",
@@ -107,7 +109,11 @@ const categoryAliases: Record<string, string> = {
 const Category = () => {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const categoryName = categoryNames[slug || ""] || "Produits";
+  // Sub-categories of this page, the same ones as in the side menu.
+  const menuCategory = useVisibleCategories().find((category) => category.slug === slug);
+  const subcategoryNames = menuCategory?.subcategories.map((sub) => sub.name) ?? [];
   const requestedCategory = searchParams.get("category");
   const requestedLabel = requestedCategory?.split("/").pop()?.trim();
   const exactCategory = requestedCategory
@@ -118,9 +124,13 @@ const Category = () => {
         : categoryAliases[requestedCategory.toUpperCase()] ??
           (categoryFilter[slug || ""] ? undefined : requestedCategory)
     : undefined;
+  // The menu's own filter for this sub-category, when it has one.
+  const subFilter = findSubcategoryFilter(slug, requestedCategory);
   const backendCategory =
+    subFilter?.categories.join(",") ||
     exactCategory ||
     (slug ? categoryFilter[slug]?.join(",") : undefined);
+  const nameHas = subFilter?.nameHas;
   const [page, setPage] = useState(1);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -131,6 +141,7 @@ const Category = () => {
 
   const productsQuery = useProducts({
     category: backendCategory,
+    nameHas,
     search: search || undefined,
     sort: sort === "default" ? undefined : sort,
     page,
@@ -152,7 +163,7 @@ const Category = () => {
     setPriceRange(null);
     setSearch("");
     setSort("default");
-  }, [slug, backendCategory]);
+  }, [slug, backendCategory, nameHas]);
 
   const products = useMemo(() => data?.data ?? [], [data?.data]);
   const bounds = data?.priceRange;
@@ -193,6 +204,27 @@ const Category = () => {
             setPriceRange(null);
             setPage(1);
           }}
+          subcategory={
+            menuCategory
+              ? {
+                  // Menu names can contain "/" ("Crèmes jour/nuit"), so match whole names.
+                  value:
+                    subcategoryNames.find((name) => {
+                      const below = requestedCategory?.split("/").slice(1).join("/") ?? "";
+                      return below === name || below.startsWith(`${name}/`);
+                    }) ?? "",
+                  options: subcategoryNames,
+                  onChange: (next) =>
+                    navigate(
+                      next
+                        ? `/category/${slug}?category=${encodeURIComponent(
+                            `${menuCategory.name}/${next}`
+                          )}`
+                        : `/category/${slug}`
+                    ),
+                }
+              : undefined
+          }
           sort={sort}
           onSortChange={(next) => {
             setSort(next);
