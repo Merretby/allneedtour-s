@@ -178,11 +178,11 @@ const Cart = () => {
                     </span>
                   </div>
                   {shipping === 0 ? (
-                    <p className="text-sm text-green-600 bg-green-50 p-2 rounded-lg">
+                    <p className="text-sm text-wellness-foreground bg-wellness p-2 rounded-lg">
                       ✓ Vous bénéficiez de la livraison gratuite!
                     </p>
                   ) : (
-                    <p className="text-sm text-orange-600 bg-orange-50 p-2 rounded-lg">
+                    <p className="text-sm text-brand-gold-text bg-highlight/15 p-2 rounded-lg">
                       Plus que {formatPrice(60 - subtotal)} pour la livraison gratuite!
                     </p>
                   )}

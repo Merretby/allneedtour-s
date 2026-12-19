@@ -23,6 +23,7 @@ import {
 } from "@/lib/api/hooks";
 import { formatPrice, resolveImageUrl, toNumber } from "@/lib/format";
 import { ApiError } from "@/lib/api/client";
+import { TONE } from "@/lib/status-styles";
 
 interface RowDraft {
   included: boolean;
@@ -61,7 +62,7 @@ const toIsoOrNull = (value: string): string | null => {
 };
 
 const statusLabel = (isActive: boolean, active: boolean, startsAt: string, endsAt: string) => {
-  if (active) return { label: "Active", className: "bg-green-500 text-white hover:bg-green-500" };
+  if (active) return { label: "Active", className: `border-0 ${TONE.success}` };
   if (!isActive) return { label: "Désactivée", className: "bg-muted text-muted-foreground" };
 
   const now = Date.now();
@@ -69,10 +70,10 @@ const statusLabel = (isActive: boolean, active: boolean, startsAt: string, endsA
   const end = endsAt ? new Date(endsAt).getTime() : null;
 
   if (start && now < start) {
-    return { label: "Planifiée", className: "bg-blue-500 text-white hover:bg-blue-500" };
+    return { label: "Planifiée", className: `border-0 ${TONE.info}` };
   }
   if (end && now >= end) {
-    return { label: "Terminée", className: "bg-orange-500 text-white hover:bg-orange-500" };
+    return { label: "Terminée", className: `border-0 ${TONE.warning}` };
   }
   return { label: "Inactive", className: "bg-muted text-muted-foreground" };
 };

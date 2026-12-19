@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError } from "@/lib/api/client";
+import { ZelligeCorner, ZelligeOrnament } from "@/components/brand/Zellige";
 
 interface LocationState {
   from?: string;
@@ -75,8 +76,10 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="relative min-h-screen overflow-hidden bg-background flex items-center justify-center p-4">
+      <ZelligeCorner corner="top-left" className="h-24 w-24 md:h-44 md:w-44" />
+      <ZelligeCorner corner="bottom-right" className="h-24 w-24 md:h-44 md:w-44" />
+      <div className="relative w-full max-w-md">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-4">
             <User className="h-8 w-8 text-primary" />
@@ -84,8 +87,13 @@ const Auth = () => {
           <img
             src="/logo.webp"
             alt="Paramazar by Hasna"
-            className="mx-auto mb-2 h-28 w-28 rounded-full object-contain"
+            srcSet="/logo.webp 360w, /logo@2x.webp 720w"
+            sizes="180px"
+            width={360}
+            height={290}
+            className="mx-auto mb-3 h-auto w-[180px] object-contain"
           />
+          <ZelligeOrnament className="mb-3" />
           <p className="text-muted-foreground">
             Connectez-vous à votre compte
           </p>

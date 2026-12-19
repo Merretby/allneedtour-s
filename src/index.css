@@ -8,42 +8,67 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Base colors - soft and elegant */
-    --background: 30 25% 97%;
-    --foreground: 25 15% 25%;
+    /* ------------------------------------------------------------------
+       PARAMAZAR BY HASNA — brand palette (single source of truth)
+       Deep Teal #0B3D3B · Turquoise #0F8B8D · Green #4CAF50
+       Gold #D4A017 · Cream #F8F5EE · White #FFFFFF
+       Components use the semantic tokens below, never raw colours.
+       ------------------------------------------------------------------ */
+    --brand-teal: 178 69% 14%;
+    --brand-turquoise: 181 81% 31%;
+    --brand-green: 122 39% 49%;
+    --brand-gold: 43 80% 46%;
+    --brand-cream: 42 42% 95%;
+    --brand-white: 0 0% 100%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 25 15% 25%;
+    /* Darker shades for text on light backgrounds (WCAG AA). */
+    --brand-turquoise-text: 181 81% 24%;
+    --brand-green-text: 122 45% 28%;
+    --brand-gold-text: 40 85% 30%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 25 15% 25%;
+    --background: var(--brand-cream);
+    --foreground: 178 60% 13%;
 
-    /* Primary - rose nude */
-    --primary: 15 35% 85%;
-    --primary-foreground: 25 20% 30%;
+    --card: var(--brand-white);
+    --card-foreground: 178 60% 13%;
 
-    /* Secondary - soft beige */
-    --secondary: 30 20% 95%;
-    --secondary-foreground: 25 15% 25%;
+    --popover: var(--brand-white);
+    --popover-foreground: 178 60% 13%;
 
-    /* Muted - light beige */
-    --muted: 30 15% 92%;
-    --muted-foreground: 25 10% 45%;
+    /* Primary — deep teal: navigation, headings, primary buttons */
+    --primary: var(--brand-teal);
+    --primary-foreground: var(--brand-white);
 
-    /* Accent - lilac */
-    --accent: 300 15% 88%;
-    --accent-foreground: 300 20% 30%;
+    /* Secondary — soft cream surface */
+    --secondary: 40 38% 91%;
+    --secondary-foreground: var(--brand-teal);
 
-    /* Wellness green */
-    --wellness: 140 20% 85%;
-    --wellness-foreground: 140 30% 25%;
+    --muted: 40 30% 92%;
+    --muted-foreground: 180 14% 33%;
 
-    --destructive: 0 70% 60%;
+    /* Accent — turquoise tint: hover, active, selected */
+    --accent: 181 42% 91%;
+    --accent-foreground: var(--brand-turquoise-text);
+
+    /* Links and active states */
+    --link: var(--brand-turquoise-text);
+
+    /* Success / availability */
+    --success: var(--brand-green);
+    --success-foreground: var(--brand-white);
+    --wellness: 122 39% 92%;
+    --wellness-foreground: var(--brand-green-text);
+
+    /* Gold — premium highlights, ratings, selected details */
+    --highlight: var(--brand-gold);
+    --highlight-foreground: var(--brand-teal);
+
+    --destructive: 0 68% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 30 15% 88%;
-    --input: 30 15% 88%;
-    --ring: 15 35% 70%;
+    --border: 40 24% 85%;
+    --input: 40 20% 82%;
+    --ring: var(--brand-turquoise);
 
     --radius: 0.75rem;
 
@@ -51,71 +76,59 @@ All colors MUST be HSL.
     --site-topbar-height: 2rem;
     --site-header-height: 6rem;
     --site-chrome-height: 8rem;
-    
-    /* Custom shadows */
-    --shadow-soft: 0 2px 12px -2px hsl(25 15% 25% / 0.08);
-    --shadow-elegant: 0 4px 24px -4px hsl(25 15% 25% / 0.12);
-    --shadow-hover: 0 8px 32px -6px hsl(25 15% 25% / 0.16);
-    
-    /* Transitions */
+
+    /* Shadows — tinted with deep teal, kept subtle */
+    --shadow-soft: 0 2px 12px -2px hsl(178 69% 14% / 0.08);
+    --shadow-elegant: 0 4px 24px -4px hsl(178 69% 14% / 0.12);
+    --shadow-hover: 0 8px 32px -6px hsl(178 69% 14% / 0.16);
+
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: var(--brand-cream);
+    --sidebar-foreground: 178 60% 13%;
+    --sidebar-primary: var(--brand-teal);
+    --sidebar-primary-foreground: var(--brand-white);
+    --sidebar-accent: 181 42% 91%;
+    --sidebar-accent-foreground: var(--brand-turquoise-text);
+    --sidebar-border: 40 24% 85%;
+    --sidebar-ring: var(--brand-turquoise);
   }
 
   .dark {
-    --background: 25 15% 12%;
-    --foreground: 30 25% 95%;
-
-    --card: 25 15% 15%;
-    --card-foreground: 30 25% 95%;
-
-    --popover: 25 15% 15%;
-    --popover-foreground: 30 25% 95%;
-
-    --primary: 15 35% 70%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 25 15% 20%;
-    --secondary-foreground: 30 25% 95%;
-
-    --muted: 25 10% 18%;
-    --muted-foreground: 30 15% 60%;
-
-    --accent: 300 15% 30%;
-    --accent-foreground: 0 0% 100%;
-
-    --wellness: 140 20% 30%;
-    --wellness-foreground: 0 0% 100%;
-
-    --destructive: 0 70% 50%;
+    --background: 178 55% 8%;
+    --foreground: 42 42% 95%;
+    --card: 178 50% 11%;
+    --card-foreground: 42 42% 95%;
+    --popover: 178 50% 11%;
+    --popover-foreground: 42 42% 95%;
+    --primary: 181 60% 45%;
+    --primary-foreground: 178 69% 10%;
+    --secondary: 178 40% 15%;
+    --secondary-foreground: 42 42% 95%;
+    --muted: 178 35% 15%;
+    --muted-foreground: 42 15% 70%;
+    --accent: 181 50% 20%;
+    --accent-foreground: 42 42% 95%;
+    --link: 181 60% 60%;
+    --success: var(--brand-green);
+    --success-foreground: 0 0% 100%;
+    --wellness: 122 30% 18%;
+    --wellness-foreground: 122 40% 80%;
+    --highlight: var(--brand-gold);
+    --highlight-foreground: 178 69% 10%;
+    --destructive: 0 65% 50%;
     --destructive-foreground: 0 0% 100%;
-
-    --border: 25 10% 22%;
-    --input: 25 10% 22%;
-    --ring: 15 35% 60%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --border: 178 30% 20%;
+    --input: 178 30% 20%;
+    --ring: 181 60% 45%;
+    --sidebar-background: 178 55% 8%;
+    --sidebar-foreground: 42 42% 95%;
+    --sidebar-primary: 181 60% 45%;
+    --sidebar-primary-foreground: 178 69% 10%;
+    --sidebar-accent: 178 40% 15%;
+    --sidebar-accent-foreground: 42 42% 95%;
+    --sidebar-border: 178 30% 20%;
+    --sidebar-ring: 181 60% 45%;
   }
 }
 
@@ -134,8 +147,22 @@ All colors MUST be HSL.
     @apply bg-background text-foreground font-body;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-heading;
+  /* Cinzel for page and section titles; Poppins everywhere else. */
+  h1, h2 {
+    @apply font-heading tracking-wide;
+  }
+
+  h3, h4, h5, h6 {
+    @apply font-body;
+  }
+
+  /* Brand iconography: clean outline icons with one stroke weight. */
+  svg.lucide {
+    stroke-width: 1.75;
+  }
+
+  ::selection {
+    background: hsl(var(--brand-gold) / 0.3);
   }
 }
 
@@ -189,7 +216,7 @@ All colors MUST be HSL.
 
 @layer utilities {
   .hover-lift {
-    @apply transition-all duration-300 hover:scale-105 hover:shadow-[0_8px_32px_-6px_hsl(25_15%_25%/0.16)];
+    @apply transition-all duration-300 hover:scale-105 hover:shadow-[0_8px_32px_-6px_hsl(178_69%_14%/0.16)];
   }
 
   .smooth-transition {

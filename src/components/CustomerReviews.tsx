@@ -7,6 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/context/AuthContext";
 import { useMyReview, useReviews, useSaveReview } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/client";
+import { ZelligeOrnament } from "@/components/brand/Zellige";
+import { TONE } from "@/lib/status-styles";
 
 const AUTO_ADVANCE_MS = 6000;
 const MIN_LENGTH = 10;
@@ -18,7 +20,7 @@ const Stars = ({ rating, className = "h-5 w-5" }: { rating: number; className?: 
       <Star
         key={value}
         className={`${className} ${
-          value <= rating ? "fill-amber-400 text-amber-400" : "fill-muted text-muted-foreground/30"
+          value <= rating ? "fill-highlight text-highlight" : "fill-muted text-muted-foreground/30"
         }`}
       />
     ))}
@@ -90,9 +92,7 @@ const ReviewForm = ({ onDone }: { onDone: () => void }) => {
         {myReview.data && (
           <span
             className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-              myReview.data.approved
-                ? "bg-emerald-100 text-emerald-800"
-                : "bg-amber-100 text-amber-800"
+              myReview.data.approved ? TONE.success : TONE.warning
             }`}
           >
             {myReview.data.approved ? "Publié" : "En attente de validation"}
@@ -116,7 +116,7 @@ const ReviewForm = ({ onDone }: { onDone: () => void }) => {
               <Star
                 className={`h-8 w-8 transition-colors ${
                   value <= shown
-                    ? "fill-amber-400 text-amber-400"
+                    ? "fill-highlight text-highlight"
                     : "fill-transparent text-muted-foreground/40"
                 }`}
               />
@@ -204,6 +204,7 @@ const CustomerReviews = () => {
       <div className="container mx-auto px-4">
         <div className="mb-8 text-center">
           <h2 className="text-3xl font-heading font-bold text-foreground md:text-4xl">Avis clients</h2>
+          <ZelligeOrnament className="mt-3" />
           {count > 0 && (
             <div className="mt-3 flex items-center justify-center gap-2 text-sm text-muted-foreground">
               <Stars rating={Math.round(average)} className="h-4 w-4" />

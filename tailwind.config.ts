@@ -15,8 +15,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        heading: ['Playfair Display', 'serif'],
-        body: ['Inter', 'sans-serif'],
+        heading: ['Cinzel', 'Georgia', 'serif'],
+        body: ['Poppins', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -43,6 +43,25 @@ export default {
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
+        },
+        link: "hsl(var(--link))",
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        highlight: {
+          DEFAULT: "hsl(var(--highlight))",
+          foreground: "hsl(var(--highlight-foreground))",
+        },
+        brand: {
+          teal: "hsl(var(--brand-teal))",
+          turquoise: "hsl(var(--brand-turquoise))",
+          green: "hsl(var(--brand-green))",
+          gold: "hsl(var(--brand-gold))",
+          cream: "hsl(var(--brand-cream))",
+          "turquoise-text": "hsl(var(--brand-turquoise-text))",
+          "green-text": "hsl(var(--brand-green-text))",
+          "gold-text": "hsl(var(--brand-gold-text))",
         },
         wellness: {
           DEFAULT: "hsl(var(--wellness))",

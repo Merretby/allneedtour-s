@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBlackFriday } from "@/lib/api/hooks";
+import { ZelligeCorner } from "@/components/brand/Zellige";
 
 const BASE_SLIDES = [
   {
@@ -19,7 +20,7 @@ const BASE_SLIDES = [
     title: "Nouveautés K-Beauty",
     subtitle: "Les dernières tendances de Corée",
     cta: "Shop Now",
-    bgColor: "bg-primary",
+    bgColor: "bg-secondary",
     path: "/category/k-beauty",
     campaignOnly: false,
   },
@@ -70,8 +71,8 @@ const HeroCarousel = () => {
           } ${slide.bgColor}`}
         >
           <div className="container mx-auto px-16 md:px-4 h-full flex items-center justify-center">
-            <div className="text-center space-y-4 md:space-y-6 max-w-2xl">
-              <h2 className="text-3xl md:text-6xl font-heading font-bold text-foreground">
+            <div className="text-center space-y-4 md:space-y-6 max-w-3xl">
+              <h2 className="text-balance text-3xl md:text-5xl font-heading font-bold text-foreground">
                 {slide.title}
               </h2>
               <p className="text-base md:text-xl text-foreground/80">
@@ -80,7 +81,7 @@ const HeroCarousel = () => {
               <Button
                 size="lg"
                 onClick={() => navigate(slide.path)}
-                className="bg-card text-foreground hover:bg-card/90 rounded-full px-8"
+                className="rounded-full px-8"
               >
                 {slide.cta}
               </Button>
@@ -88,6 +89,9 @@ const HeroCarousel = () => {
           </div>
         </div>
       ))}
+
+      <ZelligeCorner corner="top-left" className="z-[1] h-14 w-14 md:h-28 md:w-28" />
+      <ZelligeCorner corner="bottom-right" className="z-[1] h-14 w-14 md:h-28 md:w-28" />
 
       {/* Navigation Arrows */}
       <button

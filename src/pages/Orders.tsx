@@ -9,15 +9,8 @@ import Footer from "@/components/Footer";
 import { useOrders } from "@/lib/api/hooks";
 import type { Order } from "@/lib/api/types";
 import { formatDate, formatPrice, orderStatusLabel, resolveImageUrl, toNumber } from "@/lib/format";
+import { orderStatusClass } from "@/lib/status-styles";
 
-const statusStyles: Record<string, string> = {
-  pending: "bg-blue-500 text-white",
-  confirmed: "bg-indigo-500 text-white",
-  shipped: "bg-orange-500 text-white",
-  on_livraison: "bg-orange-500 text-white",
-  delivered: "bg-green-500 text-white",
-  cancelled: "bg-red-500 text-white",
-};
 
 const statusIcons: Record<string, typeof Clock> = {
   pending: Clock,
@@ -116,7 +109,7 @@ const Orders = () => {
                   </div>
                   <div
                     className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold mb-3 ${
-                      statusStyles[order.status] ?? "bg-gray-500 text-white"
+                      orderStatusClass(order.status)
                     }`}
                   >
                     <StatusIcon className="h-3 w-3" />
@@ -146,7 +139,7 @@ const Orders = () => {
                   </div>
                   <span
                     className={`px-4 py-2 rounded-full text-sm font-semibold ${
-                      statusStyles[selectedOrder.status] ?? "bg-gray-500 text-white"
+                      orderStatusClass(selectedOrder.status)
                     }`}
                   >
                     {orderStatusLabel(selectedOrder.status)}

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAdminReviews, useDeleteReview, useModerateReview } from "@/lib/api/hooks";
 import type { AdminReview } from "@/lib/api/endpoints";
+import { TONE } from "@/lib/status-styles";
 
 type Filter = "pending" | "approved" | "all";
 
@@ -70,7 +71,7 @@ const ReviewsPanel = ({ enabled = true }: { enabled?: boolean }) => {
             >
               {item.label}
               {item.value === "pending" && pendingCount > 0 && (
-                <span className="ml-1.5 rounded-full bg-amber-500 px-1.5 text-xs text-white">
+                <span className="ml-1.5 rounded-full bg-highlight px-1.5 text-xs text-highlight-foreground">
                   {pendingCount}
                 </span>
               )}
@@ -101,7 +102,7 @@ const ReviewsPanel = ({ enabled = true }: { enabled?: boolean }) => {
                           key={value}
                           className={`h-4 w-4 ${
                             value <= review.rating
-                              ? "fill-amber-400 text-amber-400"
+                              ? "fill-highlight text-highlight"
                               : "fill-muted text-muted-foreground/30"
                           }`}
                         />
@@ -109,7 +110,7 @@ const ReviewsPanel = ({ enabled = true }: { enabled?: boolean }) => {
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                        review.approved ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                        review.approved ? TONE.success : TONE.warning
                       }`}
                     >
                       {review.approved ? "Publié" : "En attente"}

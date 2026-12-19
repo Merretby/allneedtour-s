@@ -31,7 +31,7 @@ const Navigation = () => {
             onClick={() => navigate("/products")}
             className={cn(
               "inline-flex w-auto flex-shrink-0 items-center rounded-lg px-3 py-2 text-left text-sm font-semibold text-foreground transition-colors hover:bg-secondary md:w-full",
-              pathname === "/products" && "bg-secondary text-primary"
+              pathname === "/products" && "bg-accent text-accent-foreground"
             )}
           >
             Tous les produits

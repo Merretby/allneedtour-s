@@ -99,8 +99,8 @@ const Profile = () => {
           <div className="lg:col-span-1">
             <div className="bg-card rounded-xl p-6 border border-border shadow-sm">
               <div className="flex flex-col items-center mb-6">
-                <div className="w-24 h-24 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mb-4">
-                  <User className="h-12 w-12 text-white" />
+                <div className="w-24 h-24 bg-primary ring-2 ring-highlight ring-offset-2 ring-offset-card rounded-full flex items-center justify-center mb-4">
+                  <User className="h-12 w-12 text-primary-foreground" strokeWidth={1.5} />
                 </div>
                 <h2 className="text-xl font-bold text-foreground">{user?.name}</h2>
                 <p className="text-muted-foreground">{user?.email}</p>
@@ -276,7 +276,7 @@ const Profile = () => {
                 <p className="text-sm text-muted-foreground">Commandes</p>
               </div>
               <div className="bg-card rounded-xl p-6 border border-border text-center">
-                <Heart className="h-8 w-8 mx-auto mb-2 text-red-500" />
+                <Heart className="h-8 w-8 mx-auto mb-2 text-highlight" />
                 <p className="text-2xl font-bold text-foreground">{favorites?.length ?? 0}</p>
                 <p className="text-sm text-muted-foreground">Favoris</p>
               </div>

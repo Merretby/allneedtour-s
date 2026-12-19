@@ -68,8 +68,8 @@ const CategoryTree = ({ categories, onNavigate }: CategoryTreeProps) => {
           <li key={category.slug}>
             <div
               className={cn(
-                "group flex items-center rounded-lg transition-colors hover:bg-secondary",
-                isActive(category.name) && "bg-secondary"
+                "group flex items-center rounded-lg transition-colors hover:bg-accent/60",
+                isActive(category.name) && "bg-accent text-accent-foreground shadow-[inset_3px_0_0_hsl(var(--brand-gold))]"
               )}
             >
               <button
@@ -105,8 +105,8 @@ const CategoryTree = ({ categories, onNavigate }: CategoryTreeProps) => {
                     <li key={sub.name}>
                       <div
                         className={cn(
-                          "flex items-center rounded-md transition-colors hover:bg-secondary",
-                          subActive && "bg-secondary"
+                          "flex items-center rounded-md transition-colors hover:bg-accent/60",
+                          subActive && "bg-accent/70 text-accent-foreground"
                         )}
                       >
                         <button
@@ -145,8 +145,8 @@ const CategoryTree = ({ categories, onNavigate }: CategoryTreeProps) => {
                                     )
                                   }
                                   className={cn(
-                                    "block w-full rounded-md px-3 py-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground max-md:py-2.5 max-md:text-sm",
-                                    itemActive && "bg-secondary font-medium text-primary"
+                                    "block w-full rounded-md px-3 py-1.5 text-left text-[13px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-accent-foreground max-md:py-2.5 max-md:text-sm",
+                                    itemActive && "bg-accent font-medium text-accent-foreground"
                                   )}
                                 >
                                   {item}

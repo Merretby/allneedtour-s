@@ -110,12 +110,12 @@ const Favorites = () => {
                             e.stopPropagation();
                             handleRemoveFavorite(product.id);
                           }}
-                          className="absolute top-2 right-2 bg-white rounded-full p-2 shadow-md hover:bg-red-50 transition-colors"
+                          className="absolute top-2 right-2 bg-card rounded-full p-2 shadow-md hover:bg-secondary transition-colors"
                         >
-                          <Heart className="h-5 w-5 text-red-500 fill-red-500" />
+                          <Heart className="h-5 w-5 text-highlight fill-highlight" />
                         </button>
                         {compareAt > price && (
-                          <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                          <div className="absolute top-2 left-2 bg-highlight text-highlight-foreground px-2 py-1 rounded-full text-xs font-semibold">
                             Promo
                           </div>
                         )}

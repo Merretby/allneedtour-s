@@ -19,7 +19,7 @@ const Thumb = ({ product }: { product: Product }) => (
       event.currentTarget.onerror = null;
       event.currentTarget.src = "/placeholder.svg";
     }}
-    className="h-12 w-12 shrink-0 rounded-md border border-border bg-white object-contain"
+    className="h-12 w-12 shrink-0 rounded-md border border-border bg-card object-contain"
   />
 );
 
@@ -145,7 +145,7 @@ const RecommendationsPanel = () => {
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <p className="text-sm text-muted-foreground">
               {picks.length} / {MAX_PICKS} produits
-              {dirty && <span className="ml-2 text-amber-600">· Modifications non enregistrées</span>}
+              {dirty && <span className="ml-2 text-brand-gold-text">· Modifications non enregistrées</span>}
             </p>
             <div className="flex gap-2">
               {dirty && (

@@ -17,6 +17,7 @@ import { Tag } from "lucide-react";
 import { useBlackFriday, useProducts, useRecommendations, useSeedProduct } from "@/lib/api/hooks";
 import { formatPrice, productPath, resolveImageUrl, toNumber } from "@/lib/format";
 import { SITE } from "@/lib/site-info";
+import { ZelligeCorner, ZelligeOrnament, ZelligeStar } from "@/components/brand/Zellige";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -110,6 +111,7 @@ const Index = () => {
           <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-2">
             Nos recommandations beauté
           </h2>
+          <ZelligeOrnament className="mb-3 mt-1" />
           <p className="text-muted-foreground">
             Une sélection personnalisée pour vous
           </p>
@@ -191,14 +193,14 @@ const Index = () => {
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover"
               />
-              <span className="absolute inset-0 bg-black/55 transition-colors group-hover:bg-black/65" />
-              <span className="relative flex h-full flex-col items-center justify-center gap-3 p-3 text-white md:gap-4 md:p-6">
+              <span className="absolute inset-0 bg-primary/70 transition-colors group-hover:bg-primary/80" />
+              <span className="relative flex h-full flex-col items-center justify-center gap-3 p-3 text-primary-foreground md:gap-4 md:p-6">
                 <span className="text-center font-heading text-base font-bold md:text-2xl">
                   {activeTab === "bestsellers"
                     ? "Découvrir tous nos Best-sellers"
                     : "Voir toutes nos Bonnes affaires"}
                 </span>
-                <span className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-foreground">
+                <span className="rounded-full bg-card px-4 py-2 text-sm font-semibold text-primary">
                   Voir tout →
                 </span>
               </span>
@@ -213,25 +215,27 @@ const Index = () => {
           <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-2">
             Indispensables de la saison
           </h2>
+          <ZelligeOrnament className="mb-3 mt-1" />
           <p className="text-muted-foreground">
             Les must-have pour votre routine beauté
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-4">
           <SeasonalBanner title="Collection Été" bgColor="bg-wellness" />
-          <SeasonalBanner title="Hydratation Intense" bgColor="bg-primary" />
+          <SeasonalBanner title="Hydratation Intense" bgColor="bg-card" />
           <SeasonalBanner title="Hiver Cocooning" bgColor="bg-accent" />
-          <SeasonalBanner title="Protection Solaire" bgColor="bg-[hsl(40_60%_88%)]" />
+          <SeasonalBanner title="Protection Solaire" bgColor="bg-secondary" />
         </div>
       </section>
 
       {/* Brands Section */}
       <section className="bg-secondary py-10 md:py-16 overflow-hidden">
         <div className="container mx-auto px-4">
-          <div className="flex justify-center items-center mb-8">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-center">
+          <div className="mb-8 text-center">
+            <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground">
               Nos marques
             </h2>
+            <ZelligeOrnament className="mt-3" />
           </div>
           
           {/* Scrolling Marquee */}
@@ -283,12 +287,12 @@ const Index = () => {
 
       {/* Loyalty Program */}
       <section className="container mx-auto px-4 py-10 md:py-16">
-        <div className="relative bg-primary rounded-3xl overflow-hidden shadow-2xl">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/90 to-accent/90"></div>
+        <div className="relative bg-primary rounded-3xl overflow-hidden shadow-xl">
+          <ZelligeCorner corner="top-left" />
+          <ZelligeCorner corner="bottom-right" />
           <div className="grid md:grid-cols-2 gap-8 items-center relative z-10">
             <div className="h-full flex items-center justify-center p-6 pb-0 md:min-h-[400px] md:p-12">
               <div className="relative">
-                <div className="absolute inset-0 bg-primary-foreground/10 rounded-full blur-3xl"></div>
                 <img 
                   src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&auto=format&fit=crop&q=80" 
                   alt="Loyalty Program" 
@@ -297,8 +301,9 @@ const Index = () => {
               </div>
             </div>
             <div className="p-6 pt-0 md:p-12">
-              <div className="inline-block bg-primary-foreground/20 backdrop-blur-sm px-4 py-2 rounded-full mb-6">
-                <span className="text-primary-foreground text-sm font-semibold">✨ Exclusif</span>
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-highlight px-4 py-1.5">
+                <ZelligeStar tone="turquoise" />
+                <span className="text-sm font-semibold text-highlight-foreground">Exclusif</span>
               </div>
               <h2 className="text-3xl md:text-5xl font-heading font-bold text-primary-foreground mb-6 leading-tight">
                 Programme de fidélité {SITE.shortName}
@@ -310,7 +315,7 @@ const Index = () => {
               <Button
                 size="lg"
                 onClick={() => navigate("/auth")}
-                className="bg-card text-foreground hover:bg-card/90 hover:scale-105 transition-all duration-300 rounded-full px-8 py-6 text-lg font-semibold shadow-xl"
+                className="bg-card text-primary hover:bg-secondary transition-colors rounded-full px-8 py-6 text-lg font-semibold"
               >
                 Savoir plus →
               </Button>
@@ -323,9 +328,10 @@ const Index = () => {
 
       {/* See Also */}
       <section className="container mx-auto px-4 py-10 md:py-16">
-        <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-6 md:mb-12 text-center">
+        <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-3 text-center">
           Voir aussi
         </h2>
+        <ZelligeOrnament className="mb-6 md:mb-12" />
         
         <div className="bg-card rounded-3xl p-5 md:p-12 shadow-lg">
           <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-8 lg:grid-cols-5">

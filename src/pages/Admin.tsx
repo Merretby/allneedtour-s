@@ -75,6 +75,7 @@ import {
   resolveImageUrl,
   toNumber,
 } from "@/lib/format";
+import { orderStatusClass } from "@/lib/status-styles";
 
 const STATUSES: { value: OrderStatus; label: string }[] = [
   { value: "pending", label: "En attente" },
@@ -84,14 +85,6 @@ const STATUSES: { value: OrderStatus; label: string }[] = [
   { value: "cancelled", label: "Annulée" },
 ];
 
-const statusClasses: Record<string, string> = {
-  pending: "bg-blue-500 text-white hover:bg-blue-500",
-  confirmed: "bg-indigo-500 text-white hover:bg-indigo-500",
-  shipped: "bg-orange-500 text-white hover:bg-orange-500",
-  on_livraison: "bg-orange-500 text-white hover:bg-orange-500",
-  delivered: "bg-green-500 text-white hover:bg-green-500",
-  cancelled: "bg-red-500 text-white hover:bg-red-500",
-};
 
 interface ProductFormState {
   name: string;
@@ -550,7 +543,7 @@ const Admin = () => {
                         <TableCell>{formatDate(order.created_at)}</TableCell>
                         <TableCell>{formatPrice(order.total)}</TableCell>
                         <TableCell className="max-md:whitespace-nowrap">
-                          <Badge className={statusClasses[order.status] ?? ""}>
+                          <Badge className={`border-0 ${orderStatusClass(order.status)}`}>
                             {orderStatusLabel(order.status)}
                           </Badge>
                         </TableCell>
@@ -571,7 +564,7 @@ const Admin = () => {
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between gap-4">
                     <span>Commande #{selectedOrder.id.slice(0, 8)}</span>
-                    <Badge className={statusClasses[selectedOrder.status] ?? ""}>
+                    <Badge className={`border-0 ${orderStatusClass(selectedOrder.status)}`}>
                       {orderStatusLabel(selectedOrder.status)}
                     </Badge>
                   </CardTitle>
@@ -756,7 +749,7 @@ const Admin = () => {
                                 Rupture
                               </Badge>
                             ) : product.stock < 5 ? (
-                              <span className="font-medium text-amber-600">{product.stock}</span>
+                              <span className="font-medium text-brand-gold-text">{product.stock}</span>
                             ) : (
                               product.stock
                             )}

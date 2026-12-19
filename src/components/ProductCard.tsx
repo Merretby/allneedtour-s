@@ -86,11 +86,11 @@ const ProductCard = ({ product, promoLabel = "Promo" }: ProductCardProps) => {
           className="absolute top-2 right-2 p-2.5 md:top-3 md:right-3 md:p-2 bg-card/80 backdrop-blur-sm rounded-full hover:bg-card smooth-transition"
         >
           <Heart
-            className={`h-4 w-4 ${isFavorite ? "fill-red-500 text-red-500" : "text-foreground"}`}
+            className={`h-4 w-4 ${isFavorite ? "fill-highlight text-highlight" : "text-foreground"}`}
           />
         </button>
         {compareAt > price && (
-          <span className="absolute top-2 left-2 md:top-3 md:left-3 bg-destructive text-destructive-foreground px-2 py-1 rounded-full text-xs font-semibold">
+          <span className="absolute top-2 left-2 md:top-3 md:left-3 bg-highlight text-highlight-foreground px-2 py-1 rounded-full text-xs font-semibold">
             {promoLabel}
           </span>
         )}

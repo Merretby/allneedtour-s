@@ -184,7 +184,7 @@ const ProductDetail = () => {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-14">
           {/* Image */}
           <div className="md:sticky md:top-40 md:self-start">
-            <div className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-white">
+            <div className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-card">
               <img
                 src={resolveImageUrl(product.image_url)}
                 alt={product.name}
@@ -210,7 +210,7 @@ const ProductDetail = () => {
                   {product.brand}
                 </p>
               )}
-              <h1 className="text-2xl font-heading font-bold leading-tight text-foreground md:text-3xl">
+              <h1 className="font-body text-2xl font-semibold leading-tight tracking-normal text-foreground md:text-3xl">
                 {product.name}
               </h1>
             </div>
@@ -224,8 +224,8 @@ const ProductDetail = () => {
               )}
             </div>
 
-            <p className={`flex items-center gap-2 text-sm font-medium ${inStock ? "text-green-700" : "text-destructive"}`}>
-              <span className={`h-2 w-2 rounded-full ${inStock ? "bg-green-600" : "bg-destructive"}`} />
+            <p className={`flex items-center gap-2 text-sm font-medium ${inStock ? "text-brand-green-text" : "text-destructive"}`}>
+              <span className={`h-2 w-2 rounded-full ${inStock ? "bg-success" : "bg-destructive"}`} />
               {inStock
                 ? product.stock < 5
                   ? `Plus que ${product.stock} en stock`
@@ -272,7 +272,7 @@ const ProductDetail = () => {
                 aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
                 className="h-11 w-11 rounded-full"
               >
-                <Heart className={`h-5 w-5 ${isFavorite ? "fill-red-500 text-red-500" : ""}`} />
+                <Heart className={`h-5 w-5 ${isFavorite ? "fill-highlight text-highlight" : ""}`} />
               </Button>
             </div>
 

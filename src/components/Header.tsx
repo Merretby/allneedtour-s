@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/lib/api/hooks";
+import { ZelligeBand } from "@/components/brand/Zellige";
 
 /** Most visited categories, shown in the header on wide screens. */
 const HEADER_CATEGORIES = [
@@ -74,8 +75,8 @@ const Header = () => {
   };
 
   return (
-    <header className="site-header bg-card border-b border-border shadow-sm">
-      <div className="site-header__inner flex w-full flex-col gap-2 px-4 py-2 md:h-full md:flex-row md:items-center md:gap-0 md:py-0">
+    <header className="site-header bg-card shadow-sm">
+      <div className="site-header__inner flex w-full flex-col gap-2 px-4 pb-4 pt-2 md:h-full md:flex-row md:items-center md:gap-0 md:pb-[14px] md:pt-0">
         <div className="flex w-full items-center gap-3 md:gap-6">
           <MobileMenu />
 
@@ -83,8 +84,12 @@ const Header = () => {
           <Link to="/" className="site-header__logo flex-shrink-0">
             <img
               src="/logo.webp"
+              srcSet="/logo.webp 360w, /logo@2x.webp 720w"
+              sizes="(min-width: 768px) 92px, 62px"
+              width={360}
+              height={290}
               alt="Paramazar by Hasna"
-              className="h-12 w-12 rounded-full object-contain md:h-20 md:w-20"
+              className="h-[50px] w-auto object-contain md:h-[72px]"
             />
           </Link>
 
@@ -97,8 +102,10 @@ const Header = () => {
                   <NavLink
                     to={`/category/${category.slug}`}
                     className={({ isActive }) =>
-                      `relative whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors hover:bg-secondary hover:text-foreground ${
-                        isActive ? "bg-secondary font-semibold text-foreground" : "font-medium text-foreground/75"
+                      `relative whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors hover:bg-accent hover:text-accent-foreground ${
+                        isActive
+                          ? "bg-accent font-semibold text-accent-foreground after:absolute after:inset-x-4 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-highlight"
+                          : "font-medium text-foreground/80"
                       }`
                     }
                   >
@@ -125,7 +132,7 @@ const Header = () => {
               className="relative flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary hover:text-primary smooth-transition"
             >
               <Tag className="h-5 w-5" />
-              <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs bg-destructive text-destructive-foreground">
+              <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center border-0 p-0 text-[10px] bg-highlight text-highlight-foreground hover:bg-highlight">
                 -25
               </Badge>
             </button>
@@ -276,6 +283,7 @@ const Header = () => {
           </div>
         </div>
       </div>
+      <ZelligeBand height={14} className="absolute inset-x-0 bottom-0" />
     </header>
   );
 };
