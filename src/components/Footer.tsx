@@ -1,5 +1,6 @@
-import { Instagram, Facebook, Youtube, ShoppingBag, Truck, CreditCard, RotateCcw, Smartphone } from "lucide-react";
+import { Instagram, Facebook, ShoppingBag, Truck, CreditCard, RotateCcw, Phone, MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { SITE } from "@/lib/site-info";
 
 const Footer = () => {
   const navigate = useNavigate();
@@ -53,12 +54,12 @@ const Footer = () => {
       ],
     },
     {
-      title: "A propos de Para La Grand",
+      title: `A propos de ${SITE.shortName}`,
       links: [
         { label: "Qui sommes-nous ?", path: "/contact" },
         { label: "Carrières", path: "/contact" },
         { label: "Nos engagements", path: "/contact" },
-        { label: "Découvrir Para La Grand", path: "/" },
+        { label: `Découvrir ${SITE.shortName}`, path: "/" },
         { label: "Nos boutiques", path: "/contact" },
         { label: "Magasins", path: "/contact" }
       ],
@@ -134,66 +135,65 @@ const Footer = () => {
               </div>
             ))}
 
-            {/* Social Media & App Download Section */}
+            {/* Social media & contact */}
             <div>
               <h3 className="font-semibold mb-4 text-white">Nous suivre</h3>
-              <div className="flex gap-3 mb-8">
+              <div className="flex gap-4 mb-8">
                 <a
-                  href="#"
+                  href={SITE.social.instagram.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-white hover:text-gray-300 smooth-transition"
-                  aria-label="Youtube"
-                >
-                  <Youtube className="h-6 w-6" />
-                </a>
-                <a
-                  href="#"
-                  className="text-white hover:text-gray-300 smooth-transition"
-                  aria-label="Facebook"
-                >
-                  <Facebook className="h-6 w-6" />
-                </a>
-                <a
-                  href="#"
-                  className="text-white hover:text-gray-300 smooth-transition"
-                  aria-label="Instagram"
+                  aria-label={`Instagram ${SITE.social.instagram.handle} (nouvel onglet)`}
                 >
                   <Instagram className="h-6 w-6" />
                 </a>
                 <a
-                  href="#"
+                  href={SITE.social.facebook.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-white hover:text-gray-300 smooth-transition"
-                  aria-label="Snapchat"
+                  aria-label="Facebook (nouvel onglet)"
                 >
-                  <Smartphone className="h-6 w-6" />
+                  <Facebook className="h-6 w-6" />
                 </a>
                 <a
-                  href="#"
+                  href={SITE.social.tiktok.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-white hover:text-gray-300 smooth-transition"
-                  aria-label="TikTok"
+                  aria-label={`TikTok ${SITE.social.tiktok.handle} (nouvel onglet)`}
                 >
-                  <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
                   </svg>
                 </a>
               </div>
 
-              <h3 className="font-semibold mb-4 text-white">Télécharger l'App Para La Grand</h3>
-              <div className="space-y-2">
-                <a href="#" className="block">
-                  <img
-                    src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
-                    alt="Get it on Google Play"
-                    className="h-10 w-auto"
-                  />
-                </a>
-                <a href="#" className="block">
-                  <img
-                    src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Download_on_the_App_Store_Badge.svg"
-                    alt="Download on the App Store"
-                    className="h-10 w-auto"
-                  />
-                </a>
-              </div>
+              <h3 className="font-semibold mb-4 text-white">Nous trouver</h3>
+              <ul className="space-y-3 text-sm text-gray-300">
+                <li>
+                  <a href={SITE.phone.href} className="flex items-center gap-2 hover:text-white smooth-transition">
+                    <Phone className="h-4 w-4 shrink-0" />
+                    {SITE.phone.display}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={SITE.address.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start gap-2 hover:text-white smooth-transition"
+                  >
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>
+                      {SITE.address.lines.map((line) => (
+                        <span key={line} className="block">{line}</span>
+                      ))}
+                    </span>
+                  </a>
+                </li>
+              </ul>
             </div>
           </div>
 
@@ -205,7 +205,8 @@ const Footer = () => {
                 <button onClick={() => navigate("/category/bons-plans")} className="underline hover:text-white">ici</button>.<br />
                 *Voir conditions de nos offres sur{" "}
                 <button onClick={() => navigate("/category/bons-plans")} className="underline hover:text-white">Bons Plans Beauté</button>.<br />
-                *Produits authentiques garantis. Livraison dans tout le Maroc.
+                *Produits authentiques garantis. Livraison dans tout le Maroc.<br />
+                © {new Date().getFullYear()} {SITE.name} — {SITE.tagline}.
               </p>
               <div className="flex gap-y-3 max-md:flex-col max-md:items-start md:flex-wrap md:gap-x-4 md:gap-y-2 max-md:[&>button]:text-left">
                 <button onClick={() => navigate("/contact")} className="hover:text-white">Mentions légales et CGU</button>

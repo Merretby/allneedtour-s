@@ -19,6 +19,7 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import BlackFridayPanel from "@/components/admin/BlackFridayPanel";
 import RecommendationsPanel from "@/components/admin/RecommendationsPanel";
+import ReviewsPanel from "@/components/admin/ReviewsPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -470,6 +471,7 @@ const Admin = () => {
             <TabsTrigger value="orders">Commandes</TabsTrigger>
             <TabsTrigger value="products">Produits</TabsTrigger>
             <TabsTrigger value="recommendations">Recommandations</TabsTrigger>
+            <TabsTrigger value="reviews">Avis</TabsTrigger>
             <TabsTrigger value="black-friday">Black Friday</TabsTrigger>
             <TabsTrigger value="clients">Clients</TabsTrigger>
           </TabsList>
@@ -1066,6 +1068,10 @@ const Admin = () => {
           {/* ----------------------------- Black Friday ---------------------------- */}
           <TabsContent value="recommendations">
             <RecommendationsPanel />
+          </TabsContent>
+
+          <TabsContent value="reviews">
+            <ReviewsPanel enabled={tab === "reviews"} />
           </TabsContent>
 
           <TabsContent value="black-friday" className="space-y-6">

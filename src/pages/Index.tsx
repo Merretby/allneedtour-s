@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import TopBar from "@/components/TopBar";
 import Header from "@/components/Header";
@@ -8,22 +8,20 @@ import ProductGridSkeleton from "@/components/ProductGridSkeleton";
 import ProductCarousel from "@/components/ProductCarousel";
 import SeasonalBanner from "@/components/SeasonalBanner";
 import Footer from "@/components/Footer";
+import CustomerReviews from "@/components/CustomerReviews";
 import ProductCard from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Globe } from "lucide-react";
-import { Star } from "lucide-react";
 import { Tag } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
 import { useBlackFriday, useProducts, useRecommendations, useSeedProduct } from "@/lib/api/hooks";
 import { formatPrice, productPath, resolveImageUrl, toNumber } from "@/lib/format";
+import { SITE } from "@/lib/site-info";
 
 const Index = () => {
   const navigate = useNavigate();
   const seedProduct = useSeedProduct();
-  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("bestsellers");
-  const [currentTestimonial, setCurrentTestimonial] = useState(0);
 
   const { data, isLoading } = useProducts({ limit: 12 });
   const { data: picks, isLoading: picksLoading } = useRecommendations();
@@ -60,39 +58,6 @@ const Index = () => {
     { name: "The Ordinary", category: "Soins" },
   ];
 
-  const testimonials = [
-    {
-      id: 1,
-      name: "Sarah M.",
-      rating: 5,
-      comment:
-        "Livraison rapide et produits de qualité ! Je recommande vivement.",
-      photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face&fm=webp&q=75",
-    },
-    {
-      id: 2,
-      name: "Amina K.",
-      rating: 5,
-      comment: "Le meilleur site pour les produits K-Beauty au Maroc !",
-      photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face&fm=webp&q=75",
-    },
-    {
-      id: 3,
-      name: "Leila B.",
-      rating: 5,
-      comment: "Service client au top, emballage soigné. Parfait !",
-      photo: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face&fm=webp&q=75",
-    },
-  ];
-
-  // Auto-scroll testimonials
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
-    }, 5000); // Change every 5 seconds
-
-    return () => clearInterval(interval);
-  }, [testimonials.length]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -336,7 +301,7 @@ const Index = () => {
                 <span className="text-primary-foreground text-sm font-semibold">✨ Exclusif</span>
               </div>
               <h2 className="text-3xl md:text-5xl font-heading font-bold text-primary-foreground mb-6 leading-tight">
-                Programme de fidélité Para La Grand
+                Programme de fidélité {SITE.shortName}
               </h2>
               <p className="text-primary-foreground/90 text-lg mb-8 leading-relaxed">
                 Profitez d'avantages exclusifs, de réductions personnalisées et
@@ -354,102 +319,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="bg-secondary py-10 md:py-16">
-        <div className="container mx-auto px-4">
-          <div className="flex justify-center items-center mb-8">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground text-center">
-              Avis clients
-            </h2>
-          </div>
-          
-          {/* Single testimonial card with auto-scroll */}
-          <div className="relative max-w-4xl mx-auto">
-            <div className="overflow-hidden">
-              <div 
-                className="flex transition-transform duration-700 ease-in-out"
-                style={{
-                  transform: `translateX(-${currentTestimonial * 100}%)`
-                }}
-              >
-                {testimonials.map((testimonial) => (
-                  <div
-                    key={testimonial.id}
-                    className="w-full flex-shrink-0"
-                  >
-                    <div className="bg-gradient-to-br from-card to-card/50 rounded-3xl p-6 md:p-12 md:mx-4 max-md:shadow-none md:shadow-2xl backdrop-blur-sm border border-border/50">
-                      <div className="flex flex-col items-center">
-                        {/* Photo */}
-                        <div className="relative mb-6">
-                          <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl"></div>
-                          <img 
-                            src={testimonial.photo}
-                            alt={testimonial.name}
-                            className="relative w-24 h-24 rounded-full object-cover border-4 border-primary/20 shadow-xl"
-                          />
-                        </div>
-                        
-                        {/* Stars */}
-                        <div className="flex gap-1 mb-6">
-                          {[...Array(testimonial.rating)].map((_, i) => (
-                            <Star
-                              key={i}
-                              className="h-5 w-5 fill-primary text-primary"
-                            />
-                          ))}
-                        </div>
-                        
-                        {/* Comment */}
-                        <p className="text-foreground text-base md:text-xl mb-6 text-center leading-relaxed md:leading-relaxed max-w-2xl">
-                          "{testimonial.comment}"
-                        </p>
-                        
-                        {/* Name */}
-                        <p className="text-lg font-bold text-foreground">
-                          {testimonial.name}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            
-            {/* Dots indicator */}
-            <div className="flex justify-center gap-2 mt-6">
-              {testimonials.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentTestimonial(index)}
-                  className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                    currentTestimonial === index 
-                      ? 'bg-primary w-8' 
-                      : 'bg-muted-foreground/30 hover:bg-muted-foreground/50'
-                  }`}
-                  aria-label={`Go to testimonial ${index + 1}`}
-                />
-              ))}
-            </div>
-            
-            {/* Add Comment Button */}
-            <div className="flex justify-center mt-8">
-              <Button 
-                size="lg"
-                className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-8 py-6 text-lg font-semibold shadow-xl hover:scale-105 transition-all duration-300"
-                onClick={() => {
-                  toast({
-                    title: "Connexion requise",
-                    description: "Veuillez vous inscrire ou vous connecter pour laisser un avis.",
-                    duration: 5000,
-                  });
-                }}
-              >
-                Ajouter un avis
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <CustomerReviews />
 
       {/* See Also */}
       <section className="container mx-auto px-4 py-10 md:py-16">

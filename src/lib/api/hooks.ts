@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 import {
   campaignsApi,
+  reviewsApi,
   cartApi,
   favoritesApi,
   ordersApi,
@@ -348,5 +349,57 @@ export function useDeleteUser() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
     },
+  });
+}
+
+/* ---------------------------------- reviews ---------------------------------- */
+
+export function useReviews() {
+  return useQuery({ queryKey: ["reviews"], queryFn: reviewsApi.list, staleTime: 60_000 });
+}
+
+export function useMyReview() {
+  const { isAuthenticated } = useAuth();
+  return useQuery({
+    queryKey: ["reviews", "mine"],
+    queryFn: reviewsApi.mine,
+    enabled: isAuthenticated,
+  });
+}
+
+export function useSaveReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: reviewsApi.save,
+    onSuccess: (review) => {
+      queryClient.setQueryData(["reviews", "mine"], review);
+      // An edited review is hidden again until the admin approves it.
+      queryClient.invalidateQueries({ queryKey: ["reviews"], exact: true });
+    },
+  });
+}
+
+export function useAdminReviews(options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: ["reviews", "admin"],
+    queryFn: reviewsApi.adminList,
+    enabled: options.enabled ?? true,
+  });
+}
+
+export function useModerateReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, approved }: { id: string; approved: boolean }) =>
+      reviewsApi.moderate(id, approved),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["reviews"] }),
+  });
+}
+
+export function useDeleteReview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => reviewsApi.remove(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["reviews"] }),
   });
 }

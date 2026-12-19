@@ -83,8 +83,8 @@ const Header = () => {
           <Link to="/" className="site-header__logo flex-shrink-0">
             <img
               src="/logo.webp"
-              alt="AllNeed"
-              className="h-12 w-12 rounded object-contain md:h-20 md:w-20"
+              alt="Paramazar by Hasna"
+              className="h-12 w-12 rounded-full object-contain md:h-20 md:w-20"
             />
           </Link>
 

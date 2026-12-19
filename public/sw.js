@@ -9,7 +9,7 @@ self.addEventListener("push", (event) => {
     payload = { body: event.data ? event.data.text() : "" };
   }
 
-  const title = payload.title || "Para La Grand";
+  const title = payload.title || "Paramazar by Hasna";
   const options = {
     body: payload.body || "",
     icon: "/logo.png",

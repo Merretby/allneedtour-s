@@ -83,8 +83,8 @@ const Auth = () => {
           </div>
           <img
             src="/logo.webp"
-            alt="allneed"
-            className="mx-auto mb-2 h-28 w-28 rounded object-contain"
+            alt="Paramazar by Hasna"
+            className="mx-auto mb-2 h-28 w-28 rounded-full object-contain"
           />
           <p className="text-muted-foreground">
             Connectez-vous à votre compte

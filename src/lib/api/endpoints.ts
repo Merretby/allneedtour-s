@@ -196,3 +196,43 @@ export const usersApi = {
 
   remove: (id: string) => apiFetch<void>(`/users/${id}`, { method: "DELETE" }),
 };
+
+/* ---------------------------------- reviews ---------------------------------- */
+
+export interface PublicReview {
+  id: string;
+  rating: number;
+  comment: string;
+  author: string;
+  created_at: string;
+}
+
+export interface MyReview {
+  id: string;
+  rating: number;
+  comment: string;
+  approved: boolean;
+  updated_at: string;
+}
+
+export interface AdminReview extends PublicReview {
+  approved: boolean;
+  updated_at: string;
+  user_name: string | null;
+  user_email: string | null;
+}
+
+export const reviewsApi = {
+  list: () => apiFetch<PublicReview[]>("/reviews", { auth: false }),
+  mine: () => apiFetch<MyReview | null>("/reviews/mine"),
+  save: (input: { rating: number; comment: string }) =>
+    apiFetch<MyReview>("/reviews/mine", { method: "PUT", body: input }),
+  removeMine: () => apiFetch<void>("/reviews/mine", { method: "DELETE" }),
+  adminList: () => apiFetch<AdminReview[]>("/reviews/admin"),
+  moderate: (id: string, approved: boolean) =>
+    apiFetch<{ id: string; approved: boolean }>(`/reviews/${id}`, {
+      method: "PATCH",
+      body: { approved },
+    }),
+  remove: (id: string) => apiFetch<void>(`/reviews/${id}`, { method: "DELETE" }),
+};

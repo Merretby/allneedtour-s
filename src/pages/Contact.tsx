@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mail, Phone, MapPin, Send } from "lucide-react";
+import { Instagram, Phone, MapPin, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import { toast } from "sonner";
+import { SITE } from "@/lib/site-info";
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -17,9 +18,24 @@ const Contact = () => {
     message: "",
   });
 
+  // The site has no mail server: the message opens in WhatsApp, already
+  // written and addressed to the shop; the visitor just presses send.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success("Message envoyé avec succès! Nous vous répondrons bientôt.");
+    const text = [
+      `Bonjour ${SITE.name},`,
+      "",
+      `Sujet : ${formData.subject.trim()}`,
+      "",
+      formData.message.trim(),
+      "",
+      `— ${formData.name.trim()} (${formData.email.trim()})`,
+    ].join("\n");
+    const url = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
+    const opened = window.open(url, "_blank");
+    if (opened) opened.opener = null; // WhatsApp's page gets no access back to the site
+    else window.location.href = url; // pop-up blocked: open it here instead
+    toast.success("WhatsApp s'ouvre avec votre message : appuyez sur Envoyer.");
     setFormData({ name: "", email: "", subject: "", message: "" });
   };
 
@@ -43,11 +59,19 @@ const Contact = () => {
               
               <div className="flex items-start gap-4 bg-card p-4 rounded-xl border border-border">
                 <div className="bg-primary/10 p-3 rounded-full">
-                  <Mail className="h-6 w-6 text-primary" />
+                  <Instagram className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <h3 className="font-semibold mb-1">Email</h3>
-                  <p className="text-muted-foreground">contact@paralagrand.ma</p>
+                  <h3 className="font-semibold mb-1">Instagram</h3>
+                  <a
+                    href={SITE.social.instagram.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    {SITE.social.instagram.handle}
+                  </a>
+                  <p className="text-sm text-muted-foreground">Écrivez-nous en message privé</p>
                 </div>
               </div>
 
@@ -57,8 +81,12 @@ const Contact = () => {
                 </div>
                 <div>
                   <h3 className="font-semibold mb-1">Téléphone</h3>
-                  <p className="text-muted-foreground">+212 5 22 00 00 00</p>
-                  <p className="text-sm text-muted-foreground">Lun - Sam: 9h - 19h</p>
+                  <a
+                    href={SITE.phone.href}
+                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    {SITE.phone.display}
+                  </a>
                 </div>
               </div>
 
@@ -68,10 +96,16 @@ const Contact = () => {
                 </div>
                 <div>
                   <h3 className="font-semibold mb-1">Adresse</h3>
-                  <p className="text-muted-foreground">
-                    Boulevard Mohamed V<br />
-                    Casablanca, Maroc
-                  </p>
+                  <a
+                    href={SITE.address.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    {SITE.address.lines.map((line) => (
+                      <span key={line} className="block">{line}</span>
+                    ))}
+                  </a>
                 </div>
               </div>
             </div>
@@ -124,7 +158,7 @@ const Contact = () => {
 
                 <Button type="submit" className="w-full" size="lg">
                   <Send className="mr-2 h-5 w-5" />
-                  Envoyer le message
+                  Envoyer sur WhatsApp
                 </Button>
               </form>
             </div>
