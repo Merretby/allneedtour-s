@@ -38,6 +38,19 @@ export class OrdersController {
     sendSuccess(reply, result);
   }
 
+  async getCustomerHistory(
+    request: FastifyRequest<{ Params: { userId: string } }>,
+    reply: FastifyReply
+  ): Promise<void> {
+    await assertAdmin(request);
+    const { userId } = request.params;
+    if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+      sendSuccess(reply, []);
+      return;
+    }
+    sendSuccess(reply, await this.service.getCustomerHistory(userId));
+  }
+
   async createOrder(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const userId = request.user!.userId;
     const order = await this.service.createOrder(userId);

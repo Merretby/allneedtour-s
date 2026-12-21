@@ -101,3 +101,11 @@ export function formatDate(value: string): string {
 export function productPath(product: { id: string; slug?: string | null }): string {
   return `/product/${product.slug || product.id}`;
 }
+
+/** Moroccan numbers are stored like "06…"; WhatsApp needs the international form. */
+export function whatsappNumber(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("00")) return digits.slice(2);
+  if (digits.startsWith("0")) return `212${digits.slice(1)}`;
+  return digits;
+}

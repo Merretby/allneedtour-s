@@ -218,6 +218,15 @@ export function useAllOrders() {
   });
 }
 
+export function useCustomerHistory(userId: string | null) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["admin", "orders", "customer", userId],
+    queryFn: () => ordersApi.customerHistory(userId as string),
+    enabled: user?.role === "admin" && !!userId,
+  });
+}
+
 export function useUpdateOrderStatus() {
   const queryClient = useQueryClient();
   return useMutation({

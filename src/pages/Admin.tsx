@@ -12,6 +12,7 @@ import {
   X,
   Plus,
   Search,
+  History,
 } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import Header from "@/components/Header";
@@ -20,6 +21,7 @@ import Footer from "@/components/Footer";
 import BlackFridayPanel from "@/components/admin/BlackFridayPanel";
 import RecommendationsPanel from "@/components/admin/RecommendationsPanel";
 import ReviewsPanel from "@/components/admin/ReviewsPanel";
+import ClientHistorySheet from "@/components/admin/ClientHistorySheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,6 +76,7 @@ import {
   orderStatusLabel,
   resolveImageUrl,
   toNumber,
+  whatsappNumber,
 } from "@/lib/format";
 import { orderStatusClass } from "@/lib/status-styles";
 
@@ -165,6 +168,7 @@ const Admin = () => {
 
   const [statusFilter, setStatusFilter] = useState<"all" | OrderStatus>("all");
   const [clientFilter, setClientFilter] = useState<string | null>(null);
+  const [historyClientId, setHistoryClientId] = useState<string | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [draftStatus, setDraftStatus] = useState<OrderStatus | "">("");
 
@@ -1079,6 +1083,7 @@ const Admin = () => {
                   <TableRow>
                     <TableHead>Client</TableHead>
                     <TableHead>Email</TableHead>
+                    <TableHead>Téléphone</TableHead>
                     <TableHead>Inscrit le</TableHead>
                     <TableHead>Commandes</TableHead>
                     <TableHead>Total dépensé</TableHead>
@@ -1088,19 +1093,19 @@ const Admin = () => {
                 <TableBody>
                   {usersQuery.isLoading ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center text-muted-foreground">
+                      <TableCell colSpan={7} className="text-center text-muted-foreground">
                         Chargement…
                       </TableCell>
                     </TableRow>
                   ) : usersQuery.isError ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center text-destructive">
+                      <TableCell colSpan={7} className="text-center text-destructive">
                         Impossible de charger les clients.
                       </TableCell>
                     </TableRow>
                   ) : users.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center text-muted-foreground">
+                      <TableCell colSpan={7} className="text-center text-muted-foreground">
                         Aucun client.
                       </TableCell>
                     </TableRow>
@@ -1118,6 +1123,28 @@ const Admin = () => {
                             {client.name || "—"}
                           </TableCell>
                           <TableCell>{client.email}</TableCell>
+                          <TableCell className="whitespace-nowrap">
+                            {client.phone ? (
+                              <div className="flex items-center gap-2">
+                                <a
+                                  href={`tel:${client.phone.replace(/\s/g, "")}`}
+                                  className="hover:text-primary hover:underline"
+                                >
+                                  {client.phone}
+                                </a>
+                                <a
+                                  href={`https://wa.me/${whatsappNumber(client.phone)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-xs text-primary hover:underline"
+                                >
+                                  WhatsApp
+                                </a>
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </TableCell>
                           <TableCell>
                             {client.created_at ? formatDate(client.created_at) : "—"}
                           </TableCell>
@@ -1125,6 +1152,13 @@ const Admin = () => {
                           <TableCell>{formatPrice(spent)}</TableCell>
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-2">
+                              <Button
+                                size="sm"
+                                onClick={() => setHistoryClientId(client.id)}
+                              >
+                                <History className="mr-1 h-4 w-4" />
+                                Historique
+                              </Button>
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -1155,6 +1189,10 @@ const Admin = () => {
                 </TableBody>
               </Table>
             </div>
+            <ClientHistorySheet
+              client={users.find((client) => client.id === historyClientId) ?? null}
+              onClose={() => setHistoryClientId(null)}
+            />
           </TabsContent>
         </Tabs>
       </div>

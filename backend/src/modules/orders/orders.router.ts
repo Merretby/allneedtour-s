@@ -23,6 +23,12 @@ export async function ordersRouter(fastify: FastifyInstance): Promise<void> {
     controller.getAllOrders.bind(controller) as unknown as RouteHandlerMethod
   );
 
+  fastify.get(
+    '/admin/users/:userId',
+    { preHandler: [authenticate] },
+    controller.getCustomerHistory.bind(controller) as unknown as RouteHandlerMethod
+  );
+
   fastify.get('/', { preHandler: [authenticate] }, controller.getOrders.bind(controller) as unknown as RouteHandlerMethod);
 
   fastify.get('/:id', { preHandler: [authenticate] }, controller.getOrder.bind(controller) as unknown as RouteHandlerMethod);

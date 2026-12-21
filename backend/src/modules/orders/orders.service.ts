@@ -44,6 +44,12 @@ export class OrdersService {
     return createPaginatedResult(orders, total, page, limit);
   }
 
+  /** Admin: a customer's whole order history, newest first (capped as a safety net). */
+  async getCustomerHistory(userId: string): Promise<OrderWithItems[]> {
+    const { orders } = await this.repository.findByUserId(userId, 1000, 0);
+    return orders;
+  }
+
   async getAllOrders(params: PaginationParams) {
     const { page, limit, offset } = calculatePagination(params);
     const { orders, total } = await this.repository.findAll(limit, offset);

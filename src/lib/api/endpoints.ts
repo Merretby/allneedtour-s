@@ -185,6 +185,10 @@ export const ordersApi = {
   listAll: (params: OrderListParams = {}) =>
     apiFetch<Paginated<Order>>(`/orders/admin${toQueryString(params)}`),
 
+  /** Admin: every order of one customer, newest first. */
+  customerHistory: (userId: string) =>
+    apiFetch<Order[]>(`/orders/admin/users/${encodeURIComponent(userId)}`),
+
 
   create: () => apiFetch<Order>("/orders", { method: "POST", body: {} }),
 
