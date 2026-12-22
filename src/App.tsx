@@ -22,6 +22,8 @@ const Favorites = lazy(() => import("./pages/Favorites"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Catalog = lazy(() => import("./pages/Catalog"));
+const Brands = lazy(() => import("./pages/Brands"));
+const Brand = lazy(() => import("./pages/Brand"));
 const BlackFriday = lazy(() => import("./pages/BlackFriday"));
 const Admin = lazy(() => import("./pages/Admin"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -97,6 +99,8 @@ const App = () => (
             <Route path="/contact" element={<Contact />} />
             <Route path="/search" element={<SearchRedirect />} />
             <Route path="/products" element={<Catalog />} />
+            <Route path="/marques" element={<Brands />} />
+            <Route path="/marques/:slug" element={<Brand />} />
             <Route path="/black-friday" element={<BlackFriday />} />
             <Route path="/category/:slug" element={<Category />} />
             <Route

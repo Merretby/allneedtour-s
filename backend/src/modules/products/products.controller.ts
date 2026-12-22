@@ -70,6 +70,7 @@ export class ProductsController {
         pricing?: string;
         withPriceRange?: string;
         nameHas?: string;
+        brand?: string;
       };
     }>,
     reply: FastifyReply
@@ -91,6 +92,7 @@ export class ProductsController {
       basePricing: this.wantsBasePricing(request),
       withPriceRange: request.query.withPriceRange === 'true',
       nameHas: request.query.nameHas?.slice(0, 600),
+      brand: request.query.brand?.slice(0, 120),
     });
     sendSuccess(reply, result);
   }

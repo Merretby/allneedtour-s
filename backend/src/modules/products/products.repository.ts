@@ -188,6 +188,17 @@ export class ProductsRepository {
     return (data?.length ?? 0) > 0;
   }
 
+  /** "l-oreal-paris" -> every way the brand is written on products. */
+  async findBrandSpellings(slug: string): Promise<string[]> {
+    const { data, error } = await supabase
+      .from('product_brands')
+      .select('spellings')
+      .eq('slug', slug)
+      .maybeSingle();
+    if (error) throw error;
+    return (data?.spellings as string[] | undefined) ?? [];
+  }
+
   async findAll(
     limit: number,
     offset: number,
@@ -197,11 +208,14 @@ export class ProductsRepository {
     maxPrice?: number,
     sort?: ProductSort,
     includeWithoutPicture = false,
-    nameHas?: string
+    nameHas?: string,
+    /** Exact spellings of one brand, from findBrandSpellings(). */
+    brands?: string[]
   ): Promise<{ products: Product[]; total: number }> {
     let query = supabase.from('products').select('*', { count: 'exact' });
     if (!includeWithoutPicture) query = withPicture(query);
     query = applyNameFilters(query, parseNameHas(nameHas));
+    if (brands) query = query.in('brand', brands);
 
     if (category) {
       const categories = category.split(',').map((value) => value.trim()).filter(Boolean);
@@ -235,7 +249,9 @@ export class ProductsRepository {
     category?: string,
     search?: string,
     includeWithoutPicture = false,
-    nameHas?: string
+    nameHas?: string,
+    /** Exact spellings of one brand, from findBrandSpellings(). */
+    brands?: string[]
   ): Promise<{ min: number; max: number }> {
     const nameFilters = parseNameHas(nameHas);
     const findPrice = async (ascending: boolean) => {
@@ -246,6 +262,7 @@ export class ProductsRepository {
         .limit(1);
       if (!includeWithoutPicture) query = withPicture(query);
       query = applyNameFilters(query, nameFilters);
+      if (brands) query = query.in('brand', brands);
       if (category) {
         const categories = category.split(',').map((value) => value.trim()).filter(Boolean);
         if (categories.length === 1) query = query.eq('category', categories[0]);

@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import TopBar from "@/components/TopBar";
 import Header from "@/components/Header";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import BrandStrip from "@/components/BrandStrip";
 import ProductCard from "@/components/ProductCard";
 import ProductGridSkeleton from "@/components/ProductGridSkeleton";
 import ProductFilters, { type ProductSortOption } from "@/components/ProductFilters";
@@ -11,7 +12,12 @@ import { Button } from "@/components/ui/button";
 import { useProducts } from "@/lib/api/hooks";
 import { ApiError } from "@/lib/api/client";
 
-const Catalog = () => {
+interface CatalogProps {
+  /** Show only this brand's products (its page in "Marques"). */
+  brand?: { slug: string; name: string };
+}
+
+const Catalog = ({ brand }: CatalogProps) => {
   const [page, setPage] = useState(1);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -27,6 +33,7 @@ const Catalog = () => {
   const focusSearch = Boolean((location.state as { focusSearch?: boolean } | null)?.focusSearch);
   const productsQuery = useProducts({
     search: search || undefined,
+    brand: brand?.slug,
     sort: sort === "default" ? undefined : sort,
     page,
     limit: 24,
@@ -63,9 +70,23 @@ const Catalog = () => {
       <Navigation />
 
       <main className="container mx-auto min-w-0 px-4 py-8">
+        {!brand && !search && <BrandStrip />}
+
         <div className="mb-8">
+          {brand && (
+            <Link
+              to="/marques"
+              className="mb-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Toutes les marques
+            </Link>
+          )}
           <h1 className="text-3xl font-heading font-bold">
-            {search ? `Résultats pour « ${search} »` : "Tous les produits"}
+            {brand
+              ? brand.name || "\u00a0"
+              : search
+                ? `Résultats pour « ${search} »`
+                : "Tous les produits"}
           </h1>
           {pagination && (
             <p className="mt-2 text-sm text-muted-foreground">
@@ -96,6 +117,7 @@ const Catalog = () => {
             setPage(1);
           }}
           autoFocusSearch={focusSearch}
+          searchPlaceholder={brand?.name ? `Rechercher chez ${brand.name}...` : undefined}
           price={
             bounds
               ? {

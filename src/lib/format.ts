@@ -109,3 +109,20 @@ export function whatsappNumber(phone: string): string {
   if (digits.startsWith("0")) return `212${digits.slice(1)}`;
   return digits;
 }
+
+/** Lowercase, without accents: "Avène" and "AVENE" compare equal. */
+export function normalizeText(value: string): string {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+}
+
+/** Same key as the server's brand slug: "L'Oréal Paris" -> "l-oreal-paris". */
+export function brandKey(name: string): string {
+  return normalizeText(name.replace(/œ/gi, "oe").replace(/æ/gi, "ae"))
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Imported names contain HTML codes: "L&#039;OREAL" -> "L'OREAL". */
+export function decodeEntities(value: string): string {
+  return value.replace(/&#0?39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+}

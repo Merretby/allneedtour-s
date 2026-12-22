@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 import {
   campaignsApi,
+  brandsApi,
   reviewsApi,
   cartApi,
   favoritesApi,
@@ -27,6 +28,8 @@ interface ProductListParams {
   withPriceRange?: boolean;
   /** Comma-separated words: the product name contains at least one. */
   nameHas?: string;
+  /** Brand slug ("cerave"): only that brand's products. */
+  brand?: string;
 }
 
 export const queryKeys = {
@@ -318,6 +321,7 @@ export function useCreateProduct() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["brands"] });
     },
   });
 }
@@ -330,6 +334,7 @@ export function useUpdateProduct() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["brands"] });
     },
   });
 }
@@ -341,6 +346,7 @@ export function useDeleteProduct() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["brands"] });
     },
   });
 }
@@ -413,5 +419,58 @@ export function useDeleteReview() {
   return useMutation({
     mutationFn: (id: string) => reviewsApi.remove(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["reviews"] }),
+  });
+}
+
+/* ----------------------------------- brands ---------------------------------- */
+
+export function useBrands() {
+  return useQuery({ queryKey: ["brands"], queryFn: brandsApi.list, staleTime: 60_000 });
+}
+
+export function useAdminBrands() {
+  return useQuery({ queryKey: ["brands", "admin"], queryFn: brandsApi.adminList });
+}
+
+/** Brands found on products, to pick from in the admin. */
+export function useBrandSuggestions(search: string) {
+  return useQuery({
+    queryKey: ["brands", "suggestions", search],
+    queryFn: () => brandsApi.suggestions(search),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function useAddBrand() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => brandsApi.add(name),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["brands"] }),
+  });
+}
+
+export function useUpdateBrand() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...input }: { id: string; name?: string; visible?: boolean }) =>
+      brandsApi.update(id, input),
+    onSuccess: (_brand, { name }) => {
+      if (name !== undefined) {
+        // Renaming also changes the brand written on its products.
+        for (const key of ["products", "product"]) {
+          queryClient.invalidateQueries({ queryKey: [key] });
+        }
+        queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
+      }
+      return queryClient.invalidateQueries({ queryKey: ["brands"] });
+    },
+  });
+}
+
+export function useDeleteBrand() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => brandsApi.remove(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["brands"] }),
   });
 }

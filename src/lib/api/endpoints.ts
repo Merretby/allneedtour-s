@@ -27,6 +27,8 @@ interface ProductListParams {
   withPriceRange?: boolean;
   /** Comma-separated words: the product name contains at least one. */
   nameHas?: string;
+  /** Brand slug ("cerave"): only that brand's products. */
+  brand?: string;
 }
 
 interface OrderListParams {
@@ -244,4 +246,34 @@ export const reviewsApi = {
       body: { approved },
     }),
   remove: (id: string) => apiFetch<void>(`/reviews/${id}`, { method: "DELETE" }),
+};
+
+/* ----------------------------------- brands ---------------------------------- */
+
+export interface Brand {
+  id: string;
+  slug: string;
+  name: string;
+  /** Products shoppers can see. */
+  products: number;
+  cover: string | null;
+  /** Hidden brands are only in the admin's list. */
+  visible: boolean;
+}
+
+export type BrandSuggestion = Pick<Brand, "slug" | "name" | "products">;
+
+export const brandsApi = {
+  list: () => apiFetch<Brand[]>("/brands", { auth: false }),
+  adminList: () => apiFetch<Brand[]>("/brands/admin"),
+  suggestions: (q: string) =>
+    apiFetch<BrandSuggestion[]>(`/brands/admin/suggestions${toQueryString({ q })}`),
+  add: (name: string) =>
+    apiFetch<Pick<Brand, "id" | "slug" | "name">>("/brands", { method: "POST", body: { name } }),
+  update: (id: string, input: { name?: string; visible?: boolean }) =>
+    apiFetch<Pick<Brand, "id" | "slug" | "name" | "visible">>(`/brands/${id}`, {
+      method: "PATCH",
+      body: input,
+    }),
+  remove: (id: string) => apiFetch<void>(`/brands/${id}`, { method: "DELETE" }),
 };

@@ -19,6 +19,8 @@ import Header from "@/components/Header";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import BlackFridayPanel from "@/components/admin/BlackFridayPanel";
+import BrandPicker from "@/components/admin/BrandPicker";
+import BrandsPanel from "@/components/admin/BrandsPanel";
 import RecommendationsPanel from "@/components/admin/RecommendationsPanel";
 import ReviewsPanel from "@/components/admin/ReviewsPanel";
 import ClientHistorySheet from "@/components/admin/ClientHistorySheet";
@@ -70,6 +72,7 @@ import type {
   ProductInput,
 } from "@/lib/api/types";
 import {
+  decodeEntities,
   discountPercent,
   formatDate,
   formatPrice,
@@ -289,7 +292,7 @@ const Admin = () => {
       is_promo: hasPromo,
       stock: String(product.stock),
       category: product.category ?? "",
-      brand: product.brand ?? "",
+      brand: decodeEntities(product.brand ?? ""),
       image_url: product.image_url ?? "",
     });
     productFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -351,7 +354,8 @@ const Admin = () => {
       stock,
       category: form.category.trim(),
     };
-    if (form.brand.trim()) payload.brand = form.brand.trim();
+    // When editing, an empty brand is sent too, so it can be removed.
+    if (form.brand.trim() || editingId) payload.brand = form.brand.trim();
     if (imageUrl) payload.image_url = imageUrl;
 
     const onSuccess = () => {
@@ -467,6 +471,7 @@ const Admin = () => {
           <TabsList className="max-md:flex max-md:w-full max-md:justify-start max-md:overflow-x-auto">
             <TabsTrigger value="orders">Commandes</TabsTrigger>
             <TabsTrigger value="products">Produits</TabsTrigger>
+            <TabsTrigger value="brands">Marques</TabsTrigger>
             <TabsTrigger value="recommendations">Accueil</TabsTrigger>
             <TabsTrigger value="reviews">Avis</TabsTrigger>
             <TabsTrigger value="black-friday">Black Friday</TabsTrigger>
@@ -884,10 +889,10 @@ const Admin = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="product-brand">Marque</Label>
-                    <Input
+                    <BrandPicker
                       id="product-brand"
                       value={form.brand}
-                      onChange={(e) => setForm({ ...form, brand: e.target.value })}
+                      onChange={(brand) => setForm((current) => ({ ...current, brand }))}
                     />
                   </div>
                   <div className="space-y-2 md:col-span-2">
@@ -1063,6 +1068,10 @@ const Admin = () => {
           </TabsContent>
 
           {/* ------------------------ Page d'accueil (sélections) ------------------------ */}
+          <TabsContent value="brands">
+            <BrandsPanel />
+          </TabsContent>
+
           <TabsContent value="recommendations">
             <RecommendationsPanel />
           </TabsContent>

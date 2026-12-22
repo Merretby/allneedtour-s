@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Globe } from "lucide-react";
 import { Tag } from "lucide-react";
-import { useBlackFriday, useProducts, useRecommendations, useSeedProduct } from "@/lib/api/hooks";
+import { useBlackFriday, useBrands, useProducts, useRecommendations, useSeedProduct } from "@/lib/api/hooks";
 import { formatPrice, productPath, resolveImageUrl, toNumber } from "@/lib/format";
 import { SITE } from "@/lib/site-info";
 import { ZelligeCorner, ZelligeOrnament, ZelligeStar } from "@/components/brand/Zellige";
@@ -27,6 +27,7 @@ const Index = () => {
   const { data, isLoading } = useProducts({ limit: 12 });
   const { data: picks, isLoading: picksLoading } = useRecommendations();
   const { data: blackFriday } = useBlackFriday();
+  const { data: brands } = useBrands();
   const { data: bestsellerPicks } = useRecommendations("bestsellers");
   const { data: dealPicks } = useRecommendations("deals");
   const recommendedProducts = data?.data ?? [];
@@ -43,24 +44,6 @@ const Index = () => {
       : (dealPicks?.length ? dealPicks : deals.length > 0 ? deals : recommendedProducts).slice(0, 4);
   const seeMorePath =
     activeTab === "bestsellers" ? "/category/nouveautes" : "/category/bons-plans";
-
-  const brands = [
-    { name: "MAKEUP BY MARIO", category: "Maquillage" },
-    { name: "MAKE UP FOR EVER", category: "Maquillage" },
-    { name: "Huda Beauty", category: "Maquillage" },
-    { name: "BYS Cosmetics", category: "Maquillage" },
-    { name: "Charlotte Tilbury", category: "Maquillage" },
-    { name: "Fenty Beauty", category: "Maquillage" },
-    { name: "e.l.f. Cosmetics", category: "Maquillage" },
-    { name: "Too Faced", category: "Maquillage" },
-    { name: "tarte", category: "Maquillage" },
-    { name: "Benefit Cosmetics", category: "Maquillage" },
-    { name: "Rare Beauty", category: "Maquillage" },
-    { name: "PASTEL", category: "Maquillage" },
-    { name: "NARS", category: "Maquillage" },
-    { name: "NYX Professional Makeup", category: "Maquillage" },
-    { name: "The Ordinary", category: "Soins" },
-  ];
 
 
   return (
@@ -233,61 +216,54 @@ const Index = () => {
       </section>
 
       {/* Brands Section */}
-      <section className="bg-secondary py-10 md:py-16 overflow-hidden">
-        <div className="container mx-auto px-4">
-          <div className="mb-8 text-center">
-            <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground">
-              Nos marques
-            </h2>
-            <ZelligeOrnament className="mt-3" />
-          </div>
-          
-          {/* Scrolling Marquee */}
-          <div className="relative">
+      {brands && brands.length > 0 && (
+        <section className="bg-secondary py-10 md:py-16 overflow-hidden">
+          <div className="container mx-auto px-4">
+            <div className="mb-8 text-center">
+              <h2 className="text-3xl md:text-4xl font-heading font-bold text-foreground">
+                Nos marques
+              </h2>
+              <ZelligeOrnament className="mt-3" />
+              <Link
+                to="/marques"
+                className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Voir toutes les marques
+              </Link>
+            </div>
+
+            {/* Scrolling Marquee */}
             <style>{`
               @keyframes scroll {
-                0% {
-                  transform: translateX(0);
-                }
-                100% {
-                  transform: translateX(-50%);
-                }
+                to { transform: translateX(-50%); }
               }
-              .animate-scroll {
-                animation: scroll 40s linear infinite;
-              }
-              .animate-scroll:hover {
-                animation-play-state: paused;
+              .animate-scroll { animation: scroll ${brands.length * 3}s linear infinite; }
+              .animate-scroll:hover, .animate-scroll:focus-within { animation-play-state: paused; }
+              @media (prefers-reduced-motion: reduce) {
+                .animate-scroll { animation: none; }
               }
             `}</style>
-            
-            <div className="flex gap-6 animate-scroll">
-              {/* First set of brands */}
-              {brands.map((brand, index) => (
-                <div
-                  key={`brand-1-${index}`}
-                  className="flex-shrink-0 hover:scale-110 transition-transform duration-300 min-w-[200px]"
-                >
-                  <span className="font-bold text-foreground text-lg">
-                    {brand.name}
-                  </span>
-                </div>
-              ))}
-              {/* Duplicate set for seamless loop */}
-              {brands.map((brand, index) => (
-                <div
-                  key={`brand-2-${index}`}
-                  className="flex-shrink-0 hover:scale-110 transition-transform duration-300 min-w-[200px]"
-                >
-                  <span className="font-bold text-foreground text-lg">
-                    {brand.name}
-                  </span>
-                </div>
+            <div className="flex w-max animate-scroll">
+              {/* The second, hidden copy makes the loop seamless. */}
+              {[false, true].map((isCopy) => (
+                <ul key={String(isCopy)} aria-hidden={isCopy || undefined} className="flex">
+                  {brands.map((brand) => (
+                    <li key={brand.id} className="flex-shrink-0 px-6">
+                      <Link
+                        to={`/marques/${brand.slug}`}
+                        tabIndex={isCopy ? -1 : undefined}
+                        className="whitespace-nowrap text-lg font-bold text-foreground transition-colors hover:text-primary"
+                      >
+                        {brand.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Loyalty Program */}
       <section className="container mx-auto px-4 py-10 md:py-16">

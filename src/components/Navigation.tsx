@@ -36,6 +36,15 @@ const Navigation = () => {
           >
             Tous les produits
           </button>
+          <button
+            onClick={() => navigate("/marques")}
+            className={cn(
+              "inline-flex w-auto flex-shrink-0 items-center rounded-lg px-3 py-2 text-left text-sm font-semibold text-foreground transition-colors hover:bg-secondary md:w-full",
+              pathname.startsWith("/marques") && "bg-accent text-accent-foreground"
+            )}
+          >
+            Marques
+          </button>
           {/* Mobile: quick links; the full tree is in the header menu */}
           {visibleCategories.map((category) => (
             <button

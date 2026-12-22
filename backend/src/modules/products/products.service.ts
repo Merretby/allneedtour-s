@@ -42,12 +42,15 @@ export class ProductsService {
       sort?: ProductSort;
       /** Comma-separated words: the product name contains at least one. */
       nameHas?: string;
+      /** Brand slug ("cerave"): only that brand's products. */
+      brand?: string;
       basePricing?: boolean;
       /** The min/max price costs two extra queries: only pages with a price filter ask for it. */
       withPriceRange?: boolean;
     }
   ) {
     const { page, limit, offset } = calculatePagination(params);
+    const brands = params.brand ? await this.repository.findBrandSpellings(params.brand) : undefined;
     const [{ products, total }, priceRange, promoMap] = await Promise.all([
       this.repository.findAll(
       limit,
@@ -59,10 +62,11 @@ export class ProductsService {
       params.sort,
       // Admins (base pricing) also see products without a picture, to add one.
       params.basePricing,
-      params.nameHas
+      params.nameHas,
+      brands
       ),
       params.withPriceRange
-        ? this.repository.findPriceBounds(params.category, params.search, params.basePricing, params.nameHas)
+        ? this.repository.findPriceBounds(params.category, params.search, params.basePricing, params.nameHas, brands)
         : Promise.resolve(undefined),
       params.basePricing
         ? Promise.resolve(new Map<string, number>())

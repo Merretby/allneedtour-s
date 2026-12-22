@@ -64,6 +64,12 @@ const MobileMenu = () => {
           >
             Tous les produits
           </button>
+          <button
+            onClick={() => goTo("/marques")}
+            className="w-full rounded-lg px-3 py-3 text-left font-semibold text-foreground hover:bg-secondary"
+          >
+            Marques
+          </button>
           <CategoryTree categories={categories} onNavigate={goTo} />
         </nav>
       </SheetContent>

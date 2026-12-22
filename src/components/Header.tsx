@@ -17,14 +17,16 @@ import { useCart } from "@/lib/api/hooks";
 import { ZelligeBand } from "@/components/brand/Zellige";
 
 /** Most visited categories, shown in the header on wide screens. */
-const HEADER_CATEGORIES = [
-  { label: "Bons plans", slug: "bons-plans" },
-  { label: "K-Beauty", slug: "k-beauty" },
-  { label: "Skincare", slug: "skincare" },
-  { label: "Maquillage", slug: "maquillage" },
-  { label: "Parfums", slug: "parfums" },
-  { label: "Capillaire", slug: "capillaire" },
-  { label: "Corps & Bain", slug: "corps-bain" },
+const HEADER_CATEGORIES: { label: string; to: string; wideOnly?: boolean }[] = [
+  { label: "Bons plans", to: "/category/bons-plans" },
+  { label: "K-Beauty", to: "/category/k-beauty" },
+  { label: "Skincare", to: "/category/skincare" },
+  { label: "Maquillage", to: "/category/maquillage" },
+  { label: "Parfums", to: "/category/parfums" },
+  { label: "Capillaire", to: "/category/capillaire" },
+  // Hidden below 1440px, where the eight links do not fit.
+  { label: "Corps & Bain", to: "/category/corps-bain", wideOnly: true },
+  { label: "Marques", to: "/marques" },
 ];
 
 const Header = () => {
@@ -98,9 +100,9 @@ const Header = () => {
             <ul className="flex items-center gap-1 xl:gap-2">
               {HEADER_CATEGORIES.map((category, index) => (
                 // Laptops (1024–1279px) have room for the first four only.
-                <li key={category.slug} className={index >= 4 ? "hidden xl:block" : undefined}>
+                <li key={category.to} className={category.wideOnly ? "hidden min-[1440px]:block" : index >= 4 ? "hidden xl:block" : undefined}>
                   <NavLink
-                    to={`/category/${category.slug}`}
+                    to={category.to}
                     className={({ isActive }) =>
                       `relative whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors hover:bg-accent hover:text-accent-foreground ${
                         isActive
